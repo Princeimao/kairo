@@ -4,6 +4,9 @@
 const API_URL = process.env.KAIRO_API_URL ?? "http://localhost:4000";
 
 const nextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   images: {
     remotePatterns: [
       {
