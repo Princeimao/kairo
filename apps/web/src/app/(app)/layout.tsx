@@ -1,3 +1,4 @@
+import "./workroom.css";
 import { AppShell } from "@/components/kairo-app-shell";
 import { SessionRefresh } from "@/components/session-refresh";
 

@@ -29,9 +29,14 @@ export type User = Prisma.UserModel
  */
 export type UserSkill = Prisma.UserSkillModel
 /**
- * Model ScheduledRun
+ * Model UserModel
  * A prompt that re-fires on a schedule (interval or daily UTC time).
  * The API process ticks these and calls the same startRun as POST /runs.
+ */
+export type UserModel = Prisma.UserModelModel
+/**
+ * Model ScheduledRun
+ * 
  */
 export type ScheduledRun = Prisma.ScheduledRunModel
 /**

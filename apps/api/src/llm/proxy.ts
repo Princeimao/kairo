@@ -4,55 +4,20 @@ import { Readable } from "node:stream";
 import express, { type Request, type Response } from "express";
 import { prisma } from "@kairo/db";
 import { DockerWorkspace } from "@kairo/sandbox";
-import { env, freshEnvValue } from "../config/env.js";
+import { resolveUpstream } from "../lib/models.js";
+import { env } from "../config/env.js";
 
-/**
- * Host-side LLM proxy (R4). Containers never see the upstream API key: OpenCode
- * points its openai-compatible provider at /internal/llm/v1 with a
- * per-container token (KAIRO_LLM_TOKEN). Every request must prove:
- *
- *   1. bearer token hashes to a Sandbox.llmTokenHash row,
- *   2. that user's container is currently running,
- *   3. that user has an active (QUEUED/RUNNING) run,
- *   4. the model is on the allowlist.
- *
- * Then the request is forwarded to NEBIUS_BASE_URL with the real key and the
- * response is streamed back verbatim (SSE passthrough) while usage chunks are
- * parsed for token accounting on the run row. No prompt/secret content is
- * logged — metadata only.
- */
-
+// Only the proxy opens credentials. Sandbox requests carry a model alias.
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const UPSTREAM_TIMEOUT_MS = 10 * 60 * 1000;
 const ACTIVE_RUN_GRACE_MS = 15 * 60 * 1000;
 const MAX_OUTPUT_TOKENS = 8_192;
 const ROOT = "/internal/llm";
 
-/**
- * Allowed model ids, re-read from apps/api/.env on every request so edits
- * apply without an API restart. Always includes the current OPENCODE_MODEL
- * (provider prefix stripped) in addition to LLM_MODEL_ALLOWLIST.
- */
-function modelAllowlist(): Set<string> {
-  const allow = new Set<string>();
-  const list = freshEnvValue("LLM_MODEL_ALLOWLIST") ?? env.LLM_MODEL_ALLOWLIST;
-  for (const entry of list.split(",")) {
-    const trimmed = entry.trim();
-    if (trimmed.length > 0) allow.add(trimmed);
-  }
-  const model = (freshEnvValue("OPENCODE_MODEL") ?? env.OPENCODE_MODEL).trim();
-  if (model.length > 0) {
-    const provider = freshEnvValue("OPENCODE_PROVIDER_ID");
-    const prefix = `${(provider ?? "").trim()}/`;
-    allow.add(provider !== null && model.startsWith(prefix) ? model.slice(prefix.length) : model);
-    allow.add(model);
-  }
-  return allow;
-}
-
 interface Authed {
   userId: string;
   runId: string;
+  modelRef: string;
 }
 
 /** OpenCode replays assistant turns with OpenRouter-style reasoning fields
@@ -60,7 +25,11 @@ interface Authed {
  * validate strictly (Groq returns 400 "property 'reasoning_content' is
  * unsupported") reject the whole request on follow-up turns — drop the fields
  * before forwarding; no provider needs them on input. */
-const REASONING_FIELDS = ["reasoning_content", "reasoning", "reasoning_details"];
+const REASONING_FIELDS = [
+  "reasoning_content",
+  "reasoning",
+  "reasoning_details",
+];
 
 function stripReasoningFields(body: Record<string, unknown>): void {
   const messages = body.messages;
@@ -74,7 +43,12 @@ function stripReasoningFields(body: Record<string, unknown>): void {
   }
 }
 
-function deny(res: Response, status: number, code: string, message: string): void {
+function deny(
+  res: Response,
+  status: number,
+  code: string,
+  message: string,
+): void {
   res.status(status).json({ error: { message, type: code } });
 }
 
@@ -90,31 +64,25 @@ export async function authenticate(req: Request): Promise<Authed | null> {
     : "";
   if (token === "") return null;
   const hash = createHash("sha256").update(token).digest("hex");
-  const sandbox = await prisma.sandbox.findUnique({ where: { llmTokenHash: hash } });
+  const sandbox = await prisma.sandbox.findUnique({
+    where: { llmTokenHash: hash },
+  });
   if (sandbox === null) return null;
   const running = await new DockerWorkspace(sandbox.userId).status();
   if (!running.running) return null;
-  const run = await prisma.agentRun.findFirst({
+  const runs = await prisma.agentRun.findMany({
+    take: 2,
+    select: { id: true, modelRef: true },
     where: {
       userId: sandbox.userId,
-      status: { in: ["QUEUED", "RUNNING"] },
+      status: "RUNNING",
       createdAt: { gte: new Date(Date.now() - ACTIVE_RUN_GRACE_MS) },
     },
     orderBy: { createdAt: "desc" },
   });
-  if (run === null) return null;
-  return { userId: sandbox.userId, runId: run.id };
-}
-
-/** "/internal/llm/v1/chat/completions" → "<NEBIUS_BASE_URL>/chat/completions" */
-function upstreamUrl(suffixAfterRoot: string): string {
-  const withoutRoot = suffixAfterRoot.startsWith(ROOT)
-    ? suffixAfterRoot.slice(ROOT.length)
-    : suffixAfterRoot;
-  const withoutVersion = withoutRoot.startsWith("/v1")
-    ? withoutRoot.slice(3)
-    : withoutRoot;
-  return `${env.NEBIUS_BASE_URL.replace(/\/+$/, "")}${withoutVersion}`;
+  const run = runs[0];
+  if (runs.length !== 1 || !run?.modelRef) return null;
+  return { userId: sandbox.userId, runId: run.id, modelRef: run.modelRef };
 }
 
 function collectRawBody(
@@ -147,7 +115,10 @@ function readRawBody(req: Request): Buffer {
 /** Incremental SSE scanner that captures `usage` objects, then forwards. */
 function teeWithUsage(
   upstream: Readable,
-  onUsage: (usage: { prompt_tokens?: number; completion_tokens?: number }) => void,
+  onUsage: (usage: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+  }) => void,
 ): Readable {
   let pending = "";
   return upstream.map((chunk: Buffer) => {
@@ -182,21 +153,33 @@ async function applyUsage(
   await prisma.agentRun
     .update({
       where: { id: runId },
-      data: { tokensIn: { increment: tokensIn }, tokensOut: { increment: tokensOut } },
+      data: {
+        tokensIn: { increment: tokensIn },
+        tokensOut: { increment: tokensOut },
+      },
     })
     .catch(() => undefined);
 }
 
-function handleModels(req: Request, res: Response): void {
-  void req;
+async function handleModels(req: Request, res: Response) {
+  const auth = await authenticate(req);
+  if (!auth) return deny(res, 401, "invalid_token", "No active workspace");
+  const model = await prisma.userModel.findFirst({
+    where: { userId: auth.userId, id: auth.modelRef },
+    select: { id: true },
+  });
   res.json({
     object: "list",
-    data: [...modelAllowlist()].map((id) => ({
-      id,
-      object: "model",
-      created: 0,
-      owned_by: "kairo-proxy",
-    })),
+    data: model
+      ? [
+          {
+            id: "private-" + model.id,
+            object: "model",
+            created: 0,
+            owned_by: "kairo-proxy",
+          },
+        ]
+      : [],
   });
 }
 
@@ -204,14 +187,14 @@ async function handleChat(req: Request, res: Response): Promise<void> {
   const startedAt = Date.now();
   const authed = await authenticate(req);
   if (authed === null) {
-    deny(res, 401, "invalid_token", "sandbox token, container, or active run not valid");
+    deny(
+      res,
+      401,
+      "invalid_token",
+      "sandbox token, container, or active run not valid",
+    );
     return;
   }
-  if (env.NEBIUS_API_KEY === undefined || env.NEBIUS_API_KEY === "") {
-    deny(res, 503, "model_not_configured", "NEBIUS_API_KEY is not configured on the API host");
-    return;
-  }
-
   const raw = readRawBody(req);
   let body: Record<string, unknown>;
   try {
@@ -221,21 +204,55 @@ async function handleChat(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body))
+    return deny(res, 400, "invalid_json", "Expected object");
   stripReasoningFields(body);
 
   const model = typeof body.model === "string" ? body.model : "";
-  if (!modelAllowlist().has(model)) {
-    deny(res, 403, "model_not_allowed", `model "${model}" is not on the allowlist`);
-    return;
-  }
+  const target = await resolveUpstream(authed.userId, authed.modelRef, model);
+  if (!target)
+    return deny(
+      res,
+      403,
+      "model_not_allowed",
+      "Model unavailable for this task",
+    );
+  // Never relay routing overrides, fallback models, custom keys or URLs.
+  const allowed = new Set([
+    "messages",
+    "tools",
+    "tool_choice",
+    "parallel_tool_calls",
+    "temperature",
+    "top_p",
+    "stop",
+    "stream",
+    "max_tokens",
+    "max_completion_tokens",
+    "response_format",
+    "frequency_penalty",
+    "presence_penalty",
+    "seed",
+    "reasoning_effort",
+  ]);
+  body = Object.fromEntries(
+    Object.entries(body).filter(([field]) => allowed.has(field)),
+  );
+  body.model = target.model;
 
   // Cap output size and guarantee a usage chunk on streamed responses.
-  if (typeof body.max_tokens === "number" && body.max_tokens > MAX_OUTPUT_TOKENS) {
+  if (
+    typeof body.max_tokens === "number" &&
+    body.max_tokens > MAX_OUTPUT_TOKENS
+  ) {
     body.max_tokens = MAX_OUTPUT_TOKENS;
   }
   const streaming = body.stream === true;
   if (streaming) {
-    body.stream_options = { ...(body.stream_options as object | undefined), include_usage: true };
+    body.stream_options = {
+      ...(body.stream_options as object | undefined),
+      include_usage: true,
+    };
   }
   const payload = Buffer.from(JSON.stringify(body), "utf8");
 
@@ -244,10 +261,11 @@ async function handleChat(req: Request, res: Response): Promise<void> {
   res.on("close", () => controller.abort());
 
   try {
-    const upstream = await fetch(upstreamUrl(req.path), {
+    const upstream = await fetch(target.url, {
+      redirect: "error",
       method: "POST",
       headers: {
-        authorization: `Bearer ${env.NEBIUS_API_KEY}`,
+        authorization: `Bearer ${target.key}`,
         "content-type": "application/json",
         ...(streaming ? { accept: "text/event-stream" } : {}),
       },
@@ -255,6 +273,15 @@ async function handleChat(req: Request, res: Response): Promise<void> {
       signal: controller.signal,
     });
 
+    if (!upstream.ok) {
+      await upstream.body?.cancel();
+      return deny(
+        res,
+        upstream.status,
+        "provider_error",
+        "Provider rejected the request. Check model access, key and usage limits.",
+      );
+    }
     res.status(upstream.status);
     const contentType = upstream.headers.get("content-type");
     if (contentType) res.setHeader("content-type", contentType);
@@ -264,7 +291,9 @@ async function handleChat(req: Request, res: Response): Promise<void> {
       return;
     }
 
-    const web = Readable.fromWeb(upstream.body as Parameters<typeof Readable.fromWeb>[0]);
+    const web = Readable.fromWeb(
+      upstream.body as Parameters<typeof Readable.fromWeb>[0],
+    );
     let stream: Readable;
     if (streaming || (contentType ?? "").includes("text/event-stream")) {
       stream = teeWithUsage(web, (usage) => {
@@ -297,12 +326,11 @@ async function handleChat(req: Request, res: Response): Promise<void> {
     console.log(
       `[llm] model=${model} user=${authed.userId} run=${authed.runId} status=${upstream.status} ms=${Date.now() - startedAt}`,
     );
-  } catch (error) {
+  } catch {
     if (!res.headersSent) {
-      const message =
-        controller.signal.aborted
-          ? "upstream timed out or client disconnected"
-          : `${error instanceof Error ? error.message : String(error)}`;
+      const message = controller.signal.aborted
+        ? "upstream timed out or client disconnected"
+        : "Model service unavailable";
       deny(res, 502, "upstream_error", message);
       return;
     }
@@ -317,16 +345,26 @@ export function startLlmProxy(): http.Server {
   const proxy = express();
   proxy.disable("x-powered-by");
   proxy.use(ROOT, collectRawBody);
-  proxy.post(`${ROOT}/v1/chat/completions`, (req, res) => {
-    void handleChat(req, res);
-  });
+  proxy.post(`${ROOT}/v1/chat/completions`, handleChat);
   proxy.get(`${ROOT}/v1/models`, handleModels);
   proxy.use(ROOT, (req, res) => {
     deny(res, 404, "not_found", `unsupported proxy path: ${req.path}`);
   });
+  proxy.use(
+    (
+      _err: unknown,
+      _req: Request,
+      res: Response,
+      _next: express.NextFunction,
+    ) => {
+      if (!res.headersSent)
+        deny(res, 502, "proxy_error", "Could not route model request");
+      else res.destroy();
+    },
+  );
   return proxy.listen(env.LLM_PROXY_PORT, env.LLM_PROXY_HOST, () => {
     console.log(
-      `[llm] proxy listening on ${env.LLM_PROXY_HOST}:${env.LLM_PROXY_PORT} → ${env.NEBIUS_BASE_URL}`,
+      `[llm] proxy listening on ${env.LLM_PROXY_HOST}:${env.LLM_PROXY_PORT}`,
     );
   });
 }

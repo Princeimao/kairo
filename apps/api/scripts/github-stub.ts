@@ -72,7 +72,7 @@ function parseUrl(req: IncomingMessage): URL {
 
 let PORT = Number(process.env.STUB_PORT ?? 4100);
 
-async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+async function handle(req: IncomingMessage, res: ServerResponse, profileId: number): Promise<void> {
   const url = parseUrl(req);
   const path = url.pathname;
 
@@ -159,7 +159,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       json(res, 401, { message: "Bad credentials" });
       return;
     }
-    json(res, 200, path === "/user" ? PROFILE : EMAILS);
+    json(res, 200, path === "/user" ? { ...PROFILE, id: profileId } : EMAILS);
     return;
   }
 
@@ -172,10 +172,10 @@ export type Stub = {
   close: () => Promise<void>;
 };
 
-export function startGithubStub(port = 4100): Promise<Stub> {
+export function startGithubStub(port = 4100, profileId = -1001): Promise<Stub> {
   PORT = port;
   const server = createServer((req, res) => {
-    handle(req, res).catch((err) => json(res, 500, { error: String(err) }));
+    handle(req, res, profileId).catch((err) => json(res, 500, { error: String(err) }));
   });
 
   return new Promise((resolve) => {
@@ -196,5 +196,4 @@ const invokedDirectly =
 if (invokedDirectly) {
   const stub = await startGithubStub(PORT);
   console.log(`[stub] GitHub OAuth stub listening on ${stub.url}`);
-  console.log(`[stub] stub access token: ${ACCESS_TOKEN}`);
 }

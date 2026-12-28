@@ -1,10 +1,11 @@
+import { modelsRouter } from "./routes/models.js";
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
-import { prisma } from "@kairo/db";
 import { env } from "./config/env.js";
+import { prisma } from "@kairo/db";
 import { errorHandler } from "./middleware/error-handler.js";
 import { requireAuth } from "./middleware/auth.js";
 import { authRateLimiter } from "./middleware/rate-limit.js";
@@ -17,8 +18,10 @@ import { scheduleRouter } from "./routes/schedules.js";
 import { sandboxRouter } from "./routes/sandbox.js";
 import { githubRouter, githubWebhookRouter } from "./routes/github.js";
 import { conversationRouter, sessionRouter } from "./routes/sessions.js";
+import { redactCredentials } from "./lib/redact.js";
 
 export const app = express();
+app.set("json replacer", redactCredentials);
 
 app.use(helmet());
 app.use(
@@ -28,7 +31,19 @@ app.use(
   }),
 );
 app.use(cookieParser());
-app.use(morgan("dev"));
+// Keep authorization codes, state and file paths out of request logs.
+morgan.token("pathname", (req) => req.url?.split("?")[0] ?? "/");
+app.use(morgan(":method :pathname :status :response-time ms"));
+app.use((req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  const origin = req.get("origin");
+  if (!["GET", "HEAD", "OPTIONS"].includes(req.method) &&
+      req.cookies?.kairo_session && origin && origin !== new URL(env.WEB_URL).origin) {
+    res.status(403).json({ error: "Origin not allowed" });
+    return;
+  }
+  next();
+});
 
 app.use(
   "/github/webhook",
@@ -43,6 +58,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/auth", authRateLimiter, authRouter);
+app.use("/models", modelsRouter);
 app.use("/runs", runRouter);
 app.use("/internal/actions", actionsRouter);
 app.use("/internal/research", researchRouter);

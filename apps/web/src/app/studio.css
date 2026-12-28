@@ -1,0 +1,202 @@
+:root {
+  --font-sans: "DM Sans Variable", Arial, sans-serif;
+  --blue: #003ba9;
+  --paper: #f0e2c7;
+  --background: var(--paper);
+  --foreground: #102853;
+  --primary: var(--blue);
+  --sidebar: #fbf4e6;
+  --sidebar-accent: #e1e9fb;
+  --sidebar-foreground: #103273;
+  --sidebar-accent-foreground: var(--blue);
+  --color-orange-50: #e1ebff;
+  --color-orange-100: #dae6ff;
+  --color-orange-200: #aec8ff;
+  --color-orange-300: #8cb2ff;
+  --color-orange-400: #3974dd;
+  --color-orange-500: var(--blue);
+  --color-orange-600: #00379c;
+  --color-orange-700: #002b79;
+  --color-neutral-50: #faf5eb;
+  --color-neutral-100: #f3ecde;
+  --color-neutral-200: #d8d5cc;
+  --color-neutral-300: #b6bdcb;
+  --color-neutral-400: #657697;
+  --color-neutral-500: #4a5e80;
+  --color-neutral-600: #364e78;
+  --color-neutral-700: #203e73;
+  --color-neutral-800: #163977;
+  --color-neutral-900: #10316d;
+  --color-neutral-950: #062d7c;
+}
+body {
+  font-family: var(--font-sans);
+  background: var(--paper);
+}
+.studio-header {
+  background: #fbf4e6e0;
+}
+.auth-scene {
+  background: #0026af url(/express.png) 74% bottom/cover no-repeat;
+}
+.auth-sheet {
+  background: #00369cf5;
+  box-shadow: 0 25px 60px #001a5633;
+}
+.auth-sheet
+  :is(
+    .text-neutral-300,
+    .text-neutral-400,
+    .text-orange-400,
+    .text-orange-300
+  ) {
+  color: #f7ead2;
+}
+.auth-sheet :is(button, .login-glow, .bg-orange-500) {
+  background: var(--paper);
+  color: var(--blue);
+}
+.auth-sheet button:hover {
+  background: white;
+  color: var(--blue);
+}
+.auth-sheet h1,
+.desk h1 em,
+.metric strong,
+.history h2,
+h1.hero-line:last-of-type,
+main > .max-w-4xl > h1 {
+  font-family: "Newsreader Variable", Georgia, serif;
+  letter-spacing: -0.045em;
+  font-weight: 410;
+  font-style: normal;
+}
+.auth-sheet h1 {
+  font-size: 34px;
+}
+.desk {
+  width: min(92%, 1140px);
+  margin: clamp(16px, 3vw, 50px) auto;
+  color: var(--blue);
+}
+.dash-art {
+  background: var(--blue) url(/lakeside.png) right center/cover no-repeat;
+  position: relative;
+  isolation: isolate;
+  padding: clamp(24px, 4vw, 65px);
+  color: var(--paper);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.dash-art:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #071c42ed 12%,
+    #071c4299 45%,
+    transparent 85%
+  );
+}
+.dash-art h1 {
+  font-size: clamp(38px, 4.6vw, 76px);
+  line-height: 1.04;
+  letter-spacing: -0.07em;
+  max-width: 65%;
+  overflow-wrap: anywhere;
+}
+.dash-art a,
+.history-title a,
+.history-title,
+.history article {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dash-art a {
+  background: var(--paper);
+  color: var(--blue);
+  width: fit-content;
+  padding: 12px 19px;
+  border-radius: 5px;
+  margin-top: 28px;
+  font-weight: 600;
+  position: relative;
+}
+.dash-art a:hover {
+  background: white;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 46px 0;
+  text-align: center;
+}
+.metric + .metric {
+  border-left: 1px solid #003ba945;
+}
+.metric strong {
+  display: block;
+  font-size: clamp(38px, 4vw, 60px);
+  line-height: 1;
+}
+.history-title {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.history h2 {
+  font-size: 34px;
+}
+.history article,
+.history p {
+  padding: 19px 0;
+  border-top: 1px solid #003ba940;
+  gap: 14px;
+}
+.history article > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.history strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 550;
+}
+.history a:hover {
+  text-decoration: underline;
+}
+.history span {
+  text-transform: capitalize;
+  font-size: 13px;
+  background: #fffa;
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+.history small {
+  color: #41577d;
+}
+@media (max-width: 760px) {
+  .dash-art {
+    background-position: 56% center;
+  }
+  .dash-art:after {
+    background: linear-gradient(90deg, #071c42de 10%, #071c4266);
+  }
+  .dash-art h1 {
+    max-width: 100%;
+  }
+  .metric,
+  .history-title a {
+    font-size: 13px;
+  }
+  .history article > svg {
+    display: none;
+  }
+}
+
+.orbit-logo{display:inline-block;flex:none;width:1.42em;aspect-ratio:894/726;background:currentColor;mask:url(/mark.svg) center/contain no-repeat}
+.auth-sheet .orbit-logo{width:35px}.phone-title .orbit-logo{color:var(--blue)}

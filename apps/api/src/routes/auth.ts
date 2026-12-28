@@ -96,7 +96,14 @@ function authed(req: Request) {
 }
 
 function callbackUrl(): string {
-  return `${env.API_URL}/auth/github/callback`;
+  // The web rewrite sets host-only cookies. Preserve same-host registrations
+  // (including localhost with different ports) and proxy split-host callbacks.
+  const api = new URL(env.API_URL);
+  const web = new URL(env.WEB_URL);
+  const base = api.hostname === web.hostname && api.protocol === web.protocol
+    ? env.API_URL.replace(/\/+$/, "")
+    : web.origin + "/api";
+  return base + "/auth/github/callback";
 }
 
 function queryParam(value: unknown): string | null {
@@ -174,8 +181,8 @@ authRouter.get("/github/callback", oauthStartRateLimiter, async (req, res, next)
     let email = profile.email;
     try {
       email = (await fetchPrimaryEmail(tokens.accessToken)) ?? profile.email;
-    } catch (err) {
-      console.warn("[auth] could not read primary email, falling back:", err);
+    } catch {
+      console.warn("[auth] could not read primary email, using public profile");
     }
 
     const user = await prisma.user.upsert({
@@ -220,7 +227,7 @@ authRouter.get("/github/callback", oauthStartRateLimiter, async (req, res, next)
     res.redirect(302, `${env.WEB_URL}${destination}`);
   } catch (err) {
     if (err instanceof GitHubApiError) {
-      console.error(`[auth] GitHub error during callback: ${err.message}`);
+      console.error("[auth] GitHub callback failed", err.status);
       return redirectToLogin(res, "github_error");
     }
     next(err);
@@ -246,7 +253,7 @@ authRouter.post("/logout", async (req, res, next) => {
 // cookie with a full TTL, so active users never age out. The old token stops
 // matching immediately; a stale in-flight request may still 401 once (unknown
 // tokens deliberately do NOT clear the cookie, so the fresh one survives).
-// The web app calls this on load, on tab focus, and every 6 hours.
+// The web app calls this every 6 hours while visible.
 authRouter.post("/refresh", async (req, res, next) => {
   try {
     const token = readSessionCookie(req);

@@ -1,3 +1,4 @@
+import { redactCredentials } from "../lib/redact.js";
 import { Router, type Request } from "express";
 import { z } from "zod";
 import { prisma } from "@kairo/db";
@@ -90,6 +91,7 @@ runRouter.post("/", requireAuth, async (req, res, next) => {
   try {
     const body = z
       .object({
+        modelRef: z.string().uuid().optional(),
         prompt: z.string().trim().min(3, "prompt is too short").max(8_000),
         mode: z.enum(["CREATE", "FIX"]).optional().default("CREATE"),
         conversationId: z.string().trim().min(1).optional(),
@@ -105,6 +107,7 @@ runRouter.post("/", requireAuth, async (req, res, next) => {
     }
     const started = await startRun({
       userId: authenticatedUser(req),
+      modelRef: body.data.modelRef,
       prompt: body.data.prompt,
       mode: body.data.mode,
       conversationId: body.data.conversationId,
@@ -235,7 +238,7 @@ runRouter.get("/:id/events", requireAuth, async (req, res, next) => {
     const cursor = parseCursor(req);
     res.writeHead(200, {
       "content-type": "text/event-stream",
-      "cache-control": "no-cache, no-transform",
+      "cache-control": "private, no-store, no-transform",
       connection: "keep-alive",
       "x-accel-buffering": "no",
     });
@@ -262,7 +265,8 @@ runRouter.get("/:id/events", requireAuth, async (req, res, next) => {
     const send = (seq: number, event: RunEvent): void => {
       if (closed || seq <= lastSeq) return;
       lastSeq = seq;
-      res.write(`id: ${seq}\ndata: ${JSON.stringify(event)}\n\n`);
+      if (event.type === "reasoning") return;
+      res.write(`id: ${seq}\ndata: ${JSON.stringify(event, redactCredentials)}\n\n`);
     };
 
     const heartbeat = setInterval(() => {
@@ -292,10 +296,7 @@ runRouter.get("/:id/events", requireAuth, async (req, res, next) => {
       let sawDone = false;
       for (const step of steps) {
         const event = step.payload as RunEvent;
-        if (step.seq > lastSeq) {
-          lastSeq = step.seq;
-          res.write(`id: ${step.seq}\ndata: ${JSON.stringify(event)}\n\n`);
-        }
+        send(step.seq, event);
         if (step.type === "done" || event.type === "done") sawDone = true;
       }
       replaying = false;

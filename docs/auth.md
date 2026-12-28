@@ -25,8 +25,11 @@ AES-256-GCM encrypted copy of the GitHub access token.
    | **Homepage URL** | `http://localhost:3000` |
    | **Authorization callback URL** | `http://localhost:4000/auth/github/callback` |
 
-   The callback URL **must** match `{API_URL}/auth/github/callback` exactly —
-   scheme, host, port and path. GitHub rejects the token exchange otherwise.
+   When the web and API URLs share a hostname and scheme, register
+   `{API_URL}/auth/github/callback`. For different hosts or schemes, register
+   `{WEB_URL}/api/auth/github/callback` instead. The web rewrite forwards the
+   callback to the API so both host-only cookies stay on the web host.
+   Start login through `/api/auth/github` on the web host. Omit trailing slashes.
 3. Click **Register application**.
 4. On the app's page, copy the **Client ID**.
 5. Click **Generate a new client secret** and copy the **Client Secret**
@@ -84,7 +87,7 @@ Used by the Prisma CLI (`db:migrate`, `db:generate`).
 ### `apps/web/.env.local`
 
 ```sh
-NEXT_PUBLIC_API_URL=http://localhost:4000
+KAIRO_API_URL=http://localhost:4000
 ```
 
 ---
@@ -93,10 +96,10 @@ NEXT_PUBLIC_API_URL=http://localhost:4000
 
 | Route | Auth | Purpose |
 | --- | --- | --- |
-| `GET /auth/github` | – | Generates `state` + PKCE verifier, stores both in a 10-minute `httpOnly` cookie, redirects to GitHub with scopes `read:user user:email repo`. Rate limited: 10 / 15 min / IP. |
+| `GET /auth/github` | – | Generates `state` + PKCE verifier, stores both in a 10-minute `httpOnly` cookie, redirects to GitHub with the configured `GITHUB_OAUTH_SCOPES` (leave empty for GitHub Apps). Rate limited: 10 / 15 min / IP. |
 | `GET /auth/github/callback` | – | Validates `state` against the cookie (constant-time), exchanges the code (with `code_verifier`), fetches `/user` + `/user/emails`, upserts `User`, stores the encrypted token in `GithubConnection`, creates a session, redirects to `/onboarding` (or `/dashboard` when `onboardingStep = DONE`). |
 | `POST /auth/logout` | optional | Deletes the current session row and clears the cookie. |
-| `POST /auth/refresh` | optional | Rotates the session token: invalidates the old token, issues a fresh 256-bit one, re-sets the cookie with a full TTL, responds `{ ok, expiresAt }`. Unknown tokens get a 401 **without** clearing the cookie (so a stale in-flight request right after rotation can't delete the fresh cookie); genuinely expired sessions are cleared. The web app calls it automatically on load, on tab focus, and every 6 h (`SessionRefresh`, throttled to one attempt / 5 min). |
+| `POST /auth/refresh` | optional | Rotates the session token: invalidates the old token, issues a fresh 256-bit one, re-sets the cookie with a full TTL, responds `{ ok, expiresAt }`. Unknown tokens get a 401 **without** clearing the cookie (so a stale in-flight request right after rotation can't delete the fresh cookie); genuinely expired sessions are cleared. The web app calls it automatically every six hours while the tab is visible. |
 | `GET /auth/me` | required | `{ user: { id, username, name, email, avatarUrl, onboardingStep } }` |
 | `PATCH /auth/onboarding` | required | `{ step: "PROFILE" }` — validated with zod; only forward one-step transitions (`WELCOME → PROFILE → PERMISSIONS → DONE`, re-sending the current step is a no-op). |
 | `GET /protected` | required | Test route that proves session auth works and reports the granted scopes. |

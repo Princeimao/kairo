@@ -64,7 +64,7 @@ function isInfraError(error: unknown): boolean {
 
 export async function processRun({ runId, userId }: RunJobData): Promise<void> {
   const run = await prisma.agentRun.findUnique({ where: { id: runId } });
-  if (run === null) {
+  if (run === null || run.userId !== userId) {
     console.log(`[worker] run ${runId} not found — dropping job`);
     return;
   }
@@ -74,7 +74,7 @@ export async function processRun({ runId, userId }: RunJobData): Promise<void> {
   }
   log(
     runId,
-    `picked up (status=${run.status}, mode=${run.mode}, repo=${run.repoFullName ?? "none"}, prompt="${run.prompt.slice(0, 80).replace(/\s+/g, " ")}")`,
+    `picked up (status=${run.status}, mode=${run.mode}, repo=${run.repoFullName ?? "none"})`,
   );
 
   const redis = createRedis(env.REDIS_URL);
@@ -149,6 +149,7 @@ async function runOnce(
     prompt: string;
     mode: string;
     repoFullName: string | null;
+    modelRef: string | null;
     conversationId: string | null;
     status: string;
   },
@@ -157,7 +158,10 @@ async function runOnce(
   throttle: PartThrottle,
   redis: IORedis,
 ): Promise<void> {
-  const settings = modelSettings();
+  if (!run.modelRef || !(await prisma.userModel.findFirst({where:{id:run.modelRef,userId:run.userId},select:{id:true}}))) {
+    throw new Error("The selected model is no longer available. Choose a saved model.");
+  }
+  const settings = { ...modelSettings(), modelId: "private-" + run.modelRef };
   let running: RunningSandbox = await ws.ensureRunning();
   log(
     run.id,
@@ -602,14 +606,7 @@ function mapPart(part: Part, throttle: PartThrottle): void {
     );
     return;
   }
-  if (part.type === "reasoning") {
-    throttle.push(
-      `reasoning:${part.id}`,
-      { type: "reasoning", text: part.text, done: part.time?.end != null },
-      part.time?.end != null,
-    );
-    return;
-  }
+  // Only send user-facing activity and answers to the console.
   if (part.type === "tool") {
     const state = part.state;
     const mapped: RunEvent =
@@ -639,6 +636,22 @@ function mapPart(part: Part, throttle: PartThrottle): void {
               input: reduceToolInput(state.input),
             };
     throttle.push(`tool:${part.id}`, mapped, state.status !== "running");
+    if (state.status === "completed") {
+      const input = state.input as Record<string, unknown>;
+      const paths = new Set<string>();
+      if (["write", "edit", "multiedit"].includes(part.tool)) {
+        const path = input.filePath ?? input.path;
+        if (typeof path === "string") paths.add(path);
+      }
+      if (part.tool === "apply_patch" && typeof input.patchText === "string") {
+        for (const match of input.patchText.matchAll(/^\*\*\* (?:Add File|Update File|Move to): (.+)$/gm)) {
+          if (match[1]) paths.add(match[1].trim());
+        }
+      }
+      for (const path of paths) {
+        throttle.push("edit:" + path, { type: "edit", path, state: "done" }, true);
+      }
+    }
   }
 }
 

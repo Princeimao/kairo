@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+const API_URL = process.env.KAIRO_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 const SESSION_COOKIE = "kairo_session";
 
 type MeResponse = { user: { onboardingStep: string } };
@@ -97,7 +97,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   if (result.status === "unauthenticated") {
     const response = NextResponse.redirect(new URL("/login", request.url));
-    response.cookies.delete(SESSION_COOKIE);
+    // A stale request may have raced a newer session cookie.
     return response;
   }
 

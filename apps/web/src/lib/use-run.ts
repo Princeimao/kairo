@@ -209,11 +209,12 @@ export function useRunStream() {
       prompt: string,
       mode: "CREATE" | "FIX" = "CREATE",
       repoFullName?: string,
+      modelRef?: string,
     ) => {
       close();
       setView({ ...EMPTY, prompt, status: "QUEUED" });
       try {
-        const created = await runs.create({ prompt, mode, repoFullName });
+        const created = await runs.create({ prompt, mode, repoFullName, modelRef });
         runIdRef.current = created.runId;
         openStream(created.runId);
         return created;
@@ -248,6 +249,7 @@ export function useRunStream() {
       prompt: string,
       mode: "CREATE" | "FIX" = "CREATE",
       repoFullName?: string,
+      modelRef?: string,
     ) => {
       close();
       setView({ ...EMPTY, prompt, status: "QUEUED" });
@@ -256,6 +258,7 @@ export function useRunStream() {
           prompt,
           mode,
           repoFullName,
+          modelRef,
         });
         runIdRef.current = created.runId;
         openStream(created.runId);

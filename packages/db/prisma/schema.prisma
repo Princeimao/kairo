@@ -45,6 +45,7 @@ model User {
   chatSessions     ChatSession[]
   userSkills       UserSkill[]
   scheduledRuns    ScheduledRun[]
+  models           UserModel[]
 
   @@map("users")
 }
@@ -74,7 +75,21 @@ model UserSkill {
 
 /// A prompt that re-fires on a schedule (interval or daily UTC time).
 /// The API process ticks these and calls the same startRun as POST /runs.
+model UserModel {
+  id           String @id
+  userId       String
+  provider     String
+  modelId      String
+  encryptedKey String
+  selectedAt   DateTime @default(now())
+  user         User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider, modelId])
+  @@map("user_models")
+}
+
 model ScheduledRun {
+  modelRef       String?
   id             String        @id @default(cuid())
   userId         String
   title          String        @default("")
@@ -216,6 +231,8 @@ model Message {
 }
 
 model AgentRun {
+  // Immutable reference. Removal must never substitute a different credential.
+  modelRef     String?
   id           String         @id @default(cuid())
   userId       String
   mode         AgentRunMode

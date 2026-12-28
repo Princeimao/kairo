@@ -6,6 +6,11 @@ export const HARNESS_LABEL_VALUE = "opencode-v1";
 
 function sandboxSecret(): string {
   const raw = process.env.SANDBOX_SECRET?.trim();
+  if (process.env.NODE_ENV === "production" &&
+      (!raw || raw.length < 16 || raw === "kairo-dev-sandbox-secret" ||
+        raw === "replace-with-long-sandbox-secret")) {
+    throw new Error("Set a private SANDBOX_SECRET on both the API and worker");
+  }
   return raw !== undefined && raw.length >= 16
     ? raw
     : "kairo-dev-sandbox-secret";

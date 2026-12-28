@@ -32,7 +32,6 @@ const ASK_POLL_MS = 400;
 const ASK_RUN_CHECK_EVERY = 25; // ≈10s
 const RUN_TTL_S = 60 * 60 * 24;
 const REPO_NAME_RE = /^[A-Za-z0-9._-]{1,100}$/;
-const PUSH_TIMEOUT_MS = 300_000;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -47,9 +46,6 @@ function shq(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
-function basic(token: string): string {
-  return Buffer.from(`x-access-token:${token}`).toString("base64");
-}
 
 async function activeRunId(req: Request, res: Response): Promise<string | null> {
   const authed = await authenticate(req);
@@ -322,14 +318,7 @@ actionsRouter.post("/github/push", async (req, res) => {
       return;
     }
 
-    const push = await ws.exec(
-      `git -c http.extraHeader="AUTHORIZATION: basic ${basic(token)}" push --set-upstream origin ${shq(branch)}`,
-      { cwd: "repo", timeoutMs: PUSH_TIMEOUT_MS },
-    );
-    if (push.exitCode !== 0) {
-      deny(res, 502, `push failed: ${push.stderr.trim().slice(0, 400)}`);
-      return;
-    }
+    await ws.githubTransfer(token, repo.full_name, branch);
 
     console.log(
       `[actions] pushed run=${authed.runId} repo=${repo.full_name} branch=${branch}`,

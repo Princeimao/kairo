@@ -37,6 +37,7 @@ export type AgentRunSumAggregateOutputType = {
 }
 
 export type AgentRunMinAggregateOutputType = {
+  modelRef: string | null
   id: string | null
   userId: string | null
   mode: $Enums.AgentRunMode | null
@@ -54,6 +55,7 @@ export type AgentRunMinAggregateOutputType = {
 }
 
 export type AgentRunMaxAggregateOutputType = {
+  modelRef: string | null
   id: string | null
   userId: string | null
   mode: $Enums.AgentRunMode | null
@@ -71,6 +73,7 @@ export type AgentRunMaxAggregateOutputType = {
 }
 
 export type AgentRunCountAggregateOutputType = {
+  modelRef: number
   id: number
   userId: number
   mode: number
@@ -100,6 +103,7 @@ export type AgentRunSumAggregateInputType = {
 }
 
 export type AgentRunMinAggregateInputType = {
+  modelRef?: true
   id?: true
   userId?: true
   mode?: true
@@ -117,6 +121,7 @@ export type AgentRunMinAggregateInputType = {
 }
 
 export type AgentRunMaxAggregateInputType = {
+  modelRef?: true
   id?: true
   userId?: true
   mode?: true
@@ -134,6 +139,7 @@ export type AgentRunMaxAggregateInputType = {
 }
 
 export type AgentRunCountAggregateInputType = {
+  modelRef?: true
   id?: true
   userId?: true
   mode?: true
@@ -238,6 +244,7 @@ export type AgentRunGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 export type AgentRunGroupByOutputType = {
+  modelRef: string | null
   id: string
   userId: string
   mode: $Enums.AgentRunMode
@@ -278,6 +285,7 @@ export type AgentRunWhereInput = {
   AND?: Prisma.AgentRunWhereInput | Prisma.AgentRunWhereInput[]
   OR?: Prisma.AgentRunWhereInput[]
   NOT?: Prisma.AgentRunWhereInput | Prisma.AgentRunWhereInput[]
+  modelRef?: Prisma.StringNullableFilter<"AgentRun"> | string | null
   id?: Prisma.StringFilter<"AgentRun"> | string
   userId?: Prisma.StringFilter<"AgentRun"> | string
   mode?: Prisma.EnumAgentRunModeFilter<"AgentRun"> | $Enums.AgentRunMode
@@ -297,6 +305,7 @@ export type AgentRunWhereInput = {
 }
 
 export type AgentRunOrderByWithRelationInput = {
+  modelRef?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   mode?: Prisma.SortOrder
@@ -320,6 +329,7 @@ export type AgentRunWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.AgentRunWhereInput | Prisma.AgentRunWhereInput[]
   OR?: Prisma.AgentRunWhereInput[]
   NOT?: Prisma.AgentRunWhereInput | Prisma.AgentRunWhereInput[]
+  modelRef?: Prisma.StringNullableFilter<"AgentRun"> | string | null
   userId?: Prisma.StringFilter<"AgentRun"> | string
   mode?: Prisma.EnumAgentRunModeFilter<"AgentRun"> | $Enums.AgentRunMode
   prompt?: Prisma.StringFilter<"AgentRun"> | string
@@ -338,6 +348,7 @@ export type AgentRunWhereUniqueInput = Prisma.AtLeast<{
 }, "id">
 
 export type AgentRunOrderByWithAggregationInput = {
+  modelRef?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   mode?: Prisma.SortOrder
@@ -363,6 +374,7 @@ export type AgentRunScalarWhereWithAggregatesInput = {
   AND?: Prisma.AgentRunScalarWhereWithAggregatesInput | Prisma.AgentRunScalarWhereWithAggregatesInput[]
   OR?: Prisma.AgentRunScalarWhereWithAggregatesInput[]
   NOT?: Prisma.AgentRunScalarWhereWithAggregatesInput | Prisma.AgentRunScalarWhereWithAggregatesInput[]
+  modelRef?: Prisma.StringNullableWithAggregatesFilter<"AgentRun"> | string | null
   id?: Prisma.StringWithAggregatesFilter<"AgentRun"> | string
   userId?: Prisma.StringWithAggregatesFilter<"AgentRun"> | string
   mode?: Prisma.EnumAgentRunModeWithAggregatesFilter<"AgentRun"> | $Enums.AgentRunMode
@@ -380,6 +392,7 @@ export type AgentRunScalarWhereWithAggregatesInput = {
 }
 
 export type AgentRunCreateInput = {
+  modelRef?: string | null
   id?: string
   userId: string
   mode: $Enums.AgentRunMode
@@ -398,6 +411,7 @@ export type AgentRunCreateInput = {
 }
 
 export type AgentRunUncheckedCreateInput = {
+  modelRef?: string | null
   id?: string
   userId: string
   mode: $Enums.AgentRunMode
@@ -416,6 +430,7 @@ export type AgentRunUncheckedCreateInput = {
 }
 
 export type AgentRunUpdateInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumAgentRunModeFieldUpdateOperationsInput | $Enums.AgentRunMode
@@ -434,6 +449,7 @@ export type AgentRunUpdateInput = {
 }
 
 export type AgentRunUncheckedUpdateInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumAgentRunModeFieldUpdateOperationsInput | $Enums.AgentRunMode
@@ -452,6 +468,7 @@ export type AgentRunUncheckedUpdateInput = {
 }
 
 export type AgentRunCreateManyInput = {
+  modelRef?: string | null
   id?: string
   userId: string
   mode: $Enums.AgentRunMode
@@ -469,6 +486,7 @@ export type AgentRunCreateManyInput = {
 }
 
 export type AgentRunUpdateManyMutationInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumAgentRunModeFieldUpdateOperationsInput | $Enums.AgentRunMode
@@ -485,6 +503,7 @@ export type AgentRunUpdateManyMutationInput = {
 }
 
 export type AgentRunUncheckedUpdateManyInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumAgentRunModeFieldUpdateOperationsInput | $Enums.AgentRunMode
@@ -512,6 +531,7 @@ export type AgentRunOrderByRelationAggregateInput = {
 }
 
 export type AgentRunCountOrderByAggregateInput = {
+  modelRef?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   mode?: Prisma.SortOrder
@@ -534,6 +554,7 @@ export type AgentRunAvgOrderByAggregateInput = {
 }
 
 export type AgentRunMaxOrderByAggregateInput = {
+  modelRef?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   mode?: Prisma.SortOrder
@@ -551,6 +572,7 @@ export type AgentRunMaxOrderByAggregateInput = {
 }
 
 export type AgentRunMinOrderByAggregateInput = {
+  modelRef?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   mode?: Prisma.SortOrder
@@ -646,6 +668,7 @@ export type AgentRunUpdateOneRequiredWithoutStepsNestedInput = {
 }
 
 export type AgentRunCreateWithoutConversationInput = {
+  modelRef?: string | null
   id?: string
   userId: string
   mode: $Enums.AgentRunMode
@@ -663,6 +686,7 @@ export type AgentRunCreateWithoutConversationInput = {
 }
 
 export type AgentRunUncheckedCreateWithoutConversationInput = {
+  modelRef?: string | null
   id?: string
   userId: string
   mode: $Enums.AgentRunMode
@@ -709,6 +733,7 @@ export type AgentRunScalarWhereInput = {
   AND?: Prisma.AgentRunScalarWhereInput | Prisma.AgentRunScalarWhereInput[]
   OR?: Prisma.AgentRunScalarWhereInput[]
   NOT?: Prisma.AgentRunScalarWhereInput | Prisma.AgentRunScalarWhereInput[]
+  modelRef?: Prisma.StringNullableFilter<"AgentRun"> | string | null
   id?: Prisma.StringFilter<"AgentRun"> | string
   userId?: Prisma.StringFilter<"AgentRun"> | string
   mode?: Prisma.EnumAgentRunModeFilter<"AgentRun"> | $Enums.AgentRunMode
@@ -726,6 +751,7 @@ export type AgentRunScalarWhereInput = {
 }
 
 export type AgentRunCreateWithoutStepsInput = {
+  modelRef?: string | null
   id?: string
   userId: string
   mode: $Enums.AgentRunMode
@@ -743,6 +769,7 @@ export type AgentRunCreateWithoutStepsInput = {
 }
 
 export type AgentRunUncheckedCreateWithoutStepsInput = {
+  modelRef?: string | null
   id?: string
   userId: string
   mode: $Enums.AgentRunMode
@@ -776,6 +803,7 @@ export type AgentRunUpdateToOneWithWhereWithoutStepsInput = {
 }
 
 export type AgentRunUpdateWithoutStepsInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumAgentRunModeFieldUpdateOperationsInput | $Enums.AgentRunMode
@@ -793,6 +821,7 @@ export type AgentRunUpdateWithoutStepsInput = {
 }
 
 export type AgentRunUncheckedUpdateWithoutStepsInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumAgentRunModeFieldUpdateOperationsInput | $Enums.AgentRunMode
@@ -810,6 +839,7 @@ export type AgentRunUncheckedUpdateWithoutStepsInput = {
 }
 
 export type AgentRunCreateManyConversationInput = {
+  modelRef?: string | null
   id?: string
   userId: string
   mode: $Enums.AgentRunMode
@@ -826,6 +856,7 @@ export type AgentRunCreateManyConversationInput = {
 }
 
 export type AgentRunUpdateWithoutConversationInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumAgentRunModeFieldUpdateOperationsInput | $Enums.AgentRunMode
@@ -843,6 +874,7 @@ export type AgentRunUpdateWithoutConversationInput = {
 }
 
 export type AgentRunUncheckedUpdateWithoutConversationInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumAgentRunModeFieldUpdateOperationsInput | $Enums.AgentRunMode
@@ -860,6 +892,7 @@ export type AgentRunUncheckedUpdateWithoutConversationInput = {
 }
 
 export type AgentRunUncheckedUpdateManyWithoutConversationInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   mode?: Prisma.EnumAgentRunModeFieldUpdateOperationsInput | $Enums.AgentRunMode
@@ -907,6 +940,7 @@ export type AgentRunCountOutputTypeCountStepsArgs<ExtArgs extends runtime.Types.
 
 
 export type AgentRunSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  modelRef?: boolean
   id?: boolean
   userId?: boolean
   mode?: boolean
@@ -927,6 +961,7 @@ export type AgentRunSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 }, ExtArgs["result"]["agentRun"]>
 
 export type AgentRunSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  modelRef?: boolean
   id?: boolean
   userId?: boolean
   mode?: boolean
@@ -945,6 +980,7 @@ export type AgentRunSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 }, ExtArgs["result"]["agentRun"]>
 
 export type AgentRunSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  modelRef?: boolean
   id?: boolean
   userId?: boolean
   mode?: boolean
@@ -963,6 +999,7 @@ export type AgentRunSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 }, ExtArgs["result"]["agentRun"]>
 
 export type AgentRunSelectScalar = {
+  modelRef?: boolean
   id?: boolean
   userId?: boolean
   mode?: boolean
@@ -979,7 +1016,7 @@ export type AgentRunSelectScalar = {
   finishedAt?: boolean
 }
 
-export type AgentRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "mode" | "prompt" | "status" | "conversationId" | "repoFullName" | "branch" | "prUrl" | "tokensIn" | "tokensOut" | "errorMessage" | "createdAt" | "finishedAt", ExtArgs["result"]["agentRun"]>
+export type AgentRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"modelRef" | "id" | "userId" | "mode" | "prompt" | "status" | "conversationId" | "repoFullName" | "branch" | "prUrl" | "tokensIn" | "tokensOut" | "errorMessage" | "createdAt" | "finishedAt", ExtArgs["result"]["agentRun"]>
 export type AgentRunInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.AgentRun$conversationArgs<ExtArgs>
   steps?: boolean | Prisma.AgentRun$stepsArgs<ExtArgs>
@@ -999,6 +1036,7 @@ export type $AgentRunPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     steps: Prisma.$AgentStepPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    modelRef: string | null
     id: string
     userId: string
     mode: $Enums.AgentRunMode
@@ -1096,8 +1134,8 @@ export interface AgentRunDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * // Get first 10 AgentRuns
    * const agentRuns = await prisma.agentRun.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const agentRunWithIdOnly = await prisma.agentRun.findMany({ select: { id: true } })
+   * // Only select the `modelRef`
+   * const agentRunWithModelRefOnly = await prisma.agentRun.findMany({ select: { modelRef: true } })
    * 
    */
   findMany<T extends AgentRunFindManyArgs>(args?: Prisma.SelectSubset<T, AgentRunFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1141,9 +1179,9 @@ export interface AgentRunDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    *   ]
    * })
    * 
-   * // Create many AgentRuns and only return the `id`
-   * const agentRunWithIdOnly = await prisma.agentRun.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many AgentRuns and only return the `modelRef`
+   * const agentRunWithModelRefOnly = await prisma.agentRun.createManyAndReturn({
+   *   select: { modelRef: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1232,9 +1270,9 @@ export interface AgentRunDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    *   ]
    * })
    * 
-   * // Update zero or more AgentRuns and only return the `id`
-   * const agentRunWithIdOnly = await prisma.agentRun.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more AgentRuns and only return the `modelRef`
+   * const agentRunWithModelRefOnly = await prisma.agentRun.updateManyAndReturn({
+   *   select: { modelRef: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1438,6 +1476,7 @@ export interface Prisma__AgentRunClient<T, Null = never, ExtArgs extends runtime
  * Fields of the AgentRun model
  */
 export interface AgentRunFieldRefs {
+  readonly modelRef: Prisma.FieldRef<"AgentRun", 'String'>
   readonly id: Prisma.FieldRef<"AgentRun", 'String'>
   readonly userId: Prisma.FieldRef<"AgentRun", 'String'>
   readonly mode: Prisma.FieldRef<"AgentRun", 'AgentRunMode'>

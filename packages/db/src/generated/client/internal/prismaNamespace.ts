@@ -399,6 +399,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   User: 'User',
   UserSkill: 'UserSkill',
+  UserModel: 'UserModel',
   ScheduledRun: 'ScheduledRun',
   GithubConnection: 'GithubConnection',
   Session: 'Session',
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userSkill" | "scheduledRun" | "githubConnection" | "session" | "githubEvent" | "sandbox" | "chatSession" | "conversation" | "message" | "agentRun" | "agentStep"
+    modelProps: "user" | "userSkill" | "userModel" | "scheduledRun" | "githubConnection" | "session" | "githubEvent" | "sandbox" | "chatSession" | "conversation" | "message" | "agentRun" | "agentStep"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -573,6 +574,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserSkillCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserSkillCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserModel: {
+      payload: Prisma.$UserModelPayload<ExtArgs>
+      fields: Prisma.UserModelFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserModelFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserModelPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserModelFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserModelPayload>
+        }
+        findFirst: {
+          args: Prisma.UserModelFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserModelPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserModelFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserModelPayload>
+        }
+        findMany: {
+          args: Prisma.UserModelFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserModelPayload>[]
+        }
+        create: {
+          args: Prisma.UserModelCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserModelPayload>
+        }
+        createMany: {
+          args: Prisma.UserModelCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserModelCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserModelPayload>[]
+        }
+        delete: {
+          args: Prisma.UserModelDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserModelPayload>
+        }
+        update: {
+          args: Prisma.UserModelUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserModelPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserModelDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserModelUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserModelUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserModelPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserModelUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserModelPayload>
+        }
+        aggregate: {
+          args: Prisma.UserModelAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserModel>
+        }
+        groupBy: {
+          args: Prisma.UserModelGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserModelGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserModelCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserModelCountAggregateOutputType> | number
         }
       }
     }
@@ -1384,7 +1459,20 @@ export const UserSkillScalarFieldEnum = {
 export type UserSkillScalarFieldEnum = (typeof UserSkillScalarFieldEnum)[keyof typeof UserSkillScalarFieldEnum]
 
 
+export const UserModelScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  provider: 'provider',
+  modelId: 'modelId',
+  encryptedKey: 'encryptedKey',
+  selectedAt: 'selectedAt'
+} as const
+
+export type UserModelScalarFieldEnum = (typeof UserModelScalarFieldEnum)[keyof typeof UserModelScalarFieldEnum]
+
+
 export const ScheduledRunScalarFieldEnum = {
+  modelRef: 'modelRef',
   id: 'id',
   userId: 'userId',
   title: 'title',
@@ -1499,6 +1587,7 @@ export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeo
 
 
 export const AgentRunScalarFieldEnum = {
+  modelRef: 'modelRef',
   id: 'id',
   userId: 'userId',
   mode: 'mode',
@@ -1847,6 +1936,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   userSkill?: Prisma.UserSkillOmit
+  userModel?: Prisma.UserModelOmit
   scheduledRun?: Prisma.ScheduledRunOmit
   githubConnection?: Prisma.GithubConnectionOmit
   session?: Prisma.SessionOmit

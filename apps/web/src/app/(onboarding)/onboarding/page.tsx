@@ -12,7 +12,6 @@ import {
   Loader2,
   Mail,
   ShieldCheck,
-  Sparkles,
   UserRound,
 } from "lucide-react";
 import { AuthCard, Spinner } from "@/components/auth-card";
@@ -219,7 +218,7 @@ export default function OnboardingPage() {
           {index === 0 ? (
             <div className="onboard-panel space-y-3">
               <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-lg shadow-orange-500/40">
-                <Sparkles className="size-6" />
+                <span className="orbit-logo" aria-hidden/>
               </div>
               <h1 className="onboard-line text-2xl font-bold tracking-tight text-white">
                 Welcome to Kairo

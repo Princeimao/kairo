@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { startGithubStub } from "./github-stub.js";
@@ -88,7 +89,9 @@ function setCookie(response: Response, name: string): string | null {
 
 async function main() {
   console.log("starting GitHub stub and API");
-  const stub = await startGithubStub(STUB_PORT);
+  const githubId = String(-randomInt(1, 2 ** 46));
+  const stub = await startGithubStub(STUB_PORT, Number(githubId));
+  process.env.GITHUB_OAUTH_SCOPES = "read:user user:email repo";
   const api = `http://localhost:${API_PORT}`;
 
   // Must be set before src/config/env.ts is loaded (dynamic import below).
@@ -104,10 +107,6 @@ async function main() {
     import("@kairo/db"),
     import("../src/lib/session.js"),
   ]);
-
-  // Start from a clean slate so the run is repeatable (cascade removes
-  // the user's sessions and GitHub connection).
-  await prisma.user.deleteMany({ where: { githubId: "1001" } });
 
   const server = app.listen(API_PORT);
   await new Promise<void>((resolve) =>
@@ -213,6 +212,19 @@ async function main() {
     const meAfter = await request(jar, `${api}/auth/me`);
     ok(meAfter.status === 200, "GET /auth/me with session returns 200");
     const body = (await meAfter.json()) as { user: Record<string, unknown> };
+    const { redactText } = await import("../src/lib/redact.js");
+    const basic = Buffer.from("x-access-token:" + stub.accessToken).toString("base64");
+    ok(redactText(stub.accessToken + " " + basic) === "[credential hidden] [credential hidden]", "GitHub credentials redacted in output");
+    const visible = JSON.stringify([sessionCookie, location(callback), body]);
+    ok(!visible.includes(stub.accessToken), "provider token stays server-side");
+    ok(!/token|secret/i.test(JSON.stringify(body)), "public profile excludes secrets");
+    ok(meAfter.headers.get("cache-control")?.includes("no-store") === true, "profile is not cacheable");
+    const anonymousFiles = await request(new Map(), api + "/sandbox/files");
+    ok(anonymousFiles.status === 401, "file listing requires a session");
+    const forged = await request(jar, api + "/auth/logout", {
+      method: "POST", headers: { origin: "https://untrusted.example" },
+    });
+    ok(forged.status === 403, "cross-origin logout denied");
     ok(body.user.username === "octo-dev", "profile upserted (username)");
     ok(body.user.avatarUrl === PROFILE_AVATAR, "avatar stored");
     ok(body.user.email === "octo@kairo.dev", "primary verified email stored");
@@ -260,7 +272,7 @@ async function main() {
     const { encryptionKey } = await import("../src/config/env.js");
     const { decryptSecret } = await import("../src/lib/crypto.js");
 
-    const connection = await prisma.githubConnection.findFirst();
+    const connection = await prisma.githubConnection.findFirst({ where: { user: { githubId } } });
     ok(connection !== null, "github connection stored");
     ok(
       connection!.accessTokenEncrypted !== stub.accessToken,
@@ -274,7 +286,7 @@ async function main() {
     console.log("\n7. sliding session renewal");
     const ttlMs = SESSION_TTL_MS;
     const user = await prisma.user.findUniqueOrThrow({
-      where: { githubId: "1001" },
+      where: { githubId },
     });
     const oldSession = await prisma.session.findFirstOrThrow({
       where: { userId: user.id },
@@ -347,11 +359,12 @@ async function main() {
   } finally {
     server.close();
     await stub.close();
+    await prisma.user.deleteMany({ where: { githubId, username: "octo-dev" } });
     await prisma.$disconnect();
   }
 }
 
 main().catch((err) => {
   console.error("\nVERIFICATION FAILED:", err);
-  process.exitCode = 1;
+  process.exit(1);
 });

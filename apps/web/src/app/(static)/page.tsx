@@ -1,207 +1,149 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import gsap from "gsap";
-import GhostFibers from "@/components/hero/Background";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
 import {
-  ArrowRight,
   ArrowUpRight,
-  Check,
-  ShieldCheck,
-  Sparkles,
-  Wrench,
+  ArrowDown,
+  Plus,
+  ArrowUp,
+  TrainFront,
 } from "lucide-react";
-import CapabilitiesSection from "@/components/hero/Capabilities";
-import HowItWorksSection from "@/components/hero/HowItWorksSection";
-import UseCasesSection from "@/components/hero/UseCasesSection";
-import FAQSection from "@/components/hero/FAQSection";
-import FinalCTASection from "@/components/hero/FinalCTASection";
+import { Journey } from "./journey";
+import { Workspace, ModelSetup } from "./workspace";
 
-export default function HomePage() {
-  const heroRef = useRef<HTMLElement>(null);
-  const visualRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-hero-reveal]",
-        { y: 28, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.85,
-          stagger: 0.12,
-          ease: "power3.out",
-          delay: 0.15,
-        },
-      );
-
-      gsap.fromTo(
-        visualRef.current,
-        { x: 36, opacity: 0, scale: 0.97 },
-        {
-          x: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 1.15,
-          delay: 0.35,
-          ease: "power3.out",
-        },
-      );
-
-      gsap.to(visualRef.current, {
-        y: -8,
-        duration: 3.2,
-        ease: "sine.inOut",
-        repeat: -1,
-        yoyo: true,
-        delay: 1.5,
-      });
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, []);
-
+const nav = [
+  ["The journey", "workflow"],
+  ["Workspace", "features"],
+  ["Models", "models"],
+  ["FAQ", "faq"],
+];
+const faq = [
+  [
+    "Do I need to leave my laptop on?",
+    "No. The agent runs on Kairo’s cloud machine. You need a connection to send instructions, answer questions and review the result. If a task is waiting for your input, it may time out.",
+  ],
+  [
+    "Can I work on an existing application?",
+    "Yes. Install the GitHub App on the repositories you choose, then attach a repository to a task. The agent can trace a change across packages, edit files and run project commands in the workspace.",
+  ],
+  [
+    "Does Kairo run Codex or Claude Code?",
+    "Kairo currently runs OpenCode in your workspace. If you use Codex or Claude Code on your laptop, the workflow will feel familiar. You describe a task, the agent works in the repository, and you review its changes.",
+  ],
+  [
+    "Where does my code go?",
+    "Your repository is cloned into your isolated Docker workspace. The configured model provider receives requests that can include relevant code. The API server keeps the provider key outside the workspace.",
+  ],
+  [
+    "What happens when a task finishes?",
+    "For a connected repository, Kairo pushes the changes to a branch and opens a GitHub pull request. Read the diff, request edits or merge when you’re ready.",
+  ],
+  [
+    "Who pays for model usage?",
+    "If you host Kairo, your provider bills you according to the model and usage. You also cover the cost of running the cloud machine.",
+  ],
+];
+function Brand() {
+  return (
+    <a className="wordmark" href="#top">
+      <span aria-hidden className="orbit-logo"/>
+      Kairo
+    </a>
+  );
+}
+export default function Home() {
   return (
     <>
-      <main className="overflow-hidden bg-[#FAF8F4] text-[#211F1C]">
-        <section
-          ref={heroRef}
-          className="relative isolate min-h-[calc(100svh-76px)]"
-        >
-          {/* React Bits background only */}
-          <div className="pointer-events-none absolute inset-0 z-[-2] overflow-hidden">
-            <GhostFibers
-              glowColor="#F97316"
-              layers={2}
-              twist={0.8}
-              threads={56}
-              fiberStyle="dots"
-              depthOfField={0.7}
-              hoverEffect="focus"
-              intro={true}
-              mouseInteraction={true}
-            />
+      <header id="top">
+        <Image
+          className="express"
+          src="/express.png"
+          alt="A cream express train crossing a viaduct in the Alps"
+          fill
+          sizes="100vw"
+          quality={75}
+          priority
+        />
+        <nav>
+          <Brand />
+          <div className="links">
+            {nav.map(([label, id]) => (
+              <a key={id} href={"#" + id}>
+                {label}
+              </a>
+            ))}
           </div>
-
-          {/* Soft brand-colored background treatment */}
-          <div className="pointer-events-none absolute inset-0 z-[-1] bg-[#FAF8F4]/55" />
-          <div className="pointer-events-none absolute inset-0 z-[-1] bg-[radial-gradient(ellipse_at_72%_48%,rgba(249,115,22,0.11),transparent_48%)]" />
-
-          <div className="mx-auto grid min-h-[calc(100svh-76px)] max-w-[1600px] items-center gap-6 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[0.88fr_1.12fr] lg:gap-0 lg:px-12 xl:px-20">
-            {/* LEFT: MESSAGE AND ACTIONS */}
-            <div className="relative z-10 max-w-[690px] mt-10">
-              <div data-hero-reveal>
-                <Badge
-                  variant="outline"
-                  className="mb-7 gap-2 rounded-full border-orange-200 bg-orange-50/90 px-3.5 py-1.5 text-orange-500"
-                >
-                  Agentic workspace on cloud
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Badge>
-              </div>
-
-              <h1
-                data-hero-reveal
-                className="text-[clamp(2.3rem,5.3vw,5.3rem)] font-semibold leading-[0.91] tracking-[-0.050em]"
-              >
-                More than just
-                <br />
-                an agent.
-                <br />
-                <span className="text-orange-500">
-                  A workspace
-                  <br className="hidden sm:block" /> for real work.
-                </span>
-              </h1>
-
-              <p
-                data-hero-reveal
-                className="mt-7 max-w-[540px] text-sm leading-7 text-[#746F68] sm:leading-8 tracking-tight"
-              >
-                Give your agents the tools, skills, and environment they need to
-                research, browse, build, organize, and execute — all in one
-                workspace designed for getting things done.
-              </p>
-
-              <div
-                data-hero-reveal
-                className="mt-8 flex flex-wrap items-center gap-3"
-              >
-                <Button
-                  size="lg"
-                  className="h-14 rounded-xl bg-orange-500 px-6 text-sm font-semibold text-white shadow-[0_6px_24px_rgba(249,115,22,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-orange-600"
-                >
-                  <Link
-                    href="/signup"
-                    className="flex items-center justify-center gap-2"
-                  >
-                    Getting Started
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="h-12 rounded-xl border-[#DDD7CE] bg-white/75 px-6 text-sm hover:border-orange-300 hover:bg-white"
-                >
-                  <Link href="/login" className="flex items-center gap-2">
-                    Log in
-                    <ArrowUpRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </div>
-
-              <div
-                data-hero-reveal
-                className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-[#E8E1D8] pt-5 text-xs text-[#746F68]"
-              >
-                <span className="flex items-center gap-2">
-                  <Wrench className="h-4 w-4 text-orange-600" />
-                  Custom skills
-                </span>
-                <span className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-orange-600" />
-                  Isolated environments
-                </span>
-                <span className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-orange-600" />
-                  Flexible workflows
-                </span>
-              </div>
-            </div>
-
-            {/* RIGHT: GENERATED PRODUCT ILLUSTRATION */}
-            <div
-              ref={visualRef}
-              className="relative mx-auto w-full max-w-[850px] opacity-0 lg:-ml-3 lg:max-w-none"
-            >
-              <div className="absolute inset-[12%] rounded-full bg-orange-300/20 blur-[90px]" />
-
-              <div className="relative aspect-[1.2/1] w-full">
-                <img
-                  src="./hero.png"
-                  alt="Illustration of an agent workspace with browser tools, custom skills, files, and an isolated execution environment"
-                  sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="object-contain mix-blend-multiply"
-                />
-              </div>
-            </div>
+          <Link className="sign" href="/login">
+            Sign in <ArrowUpRight size={17} />
+          </Link>
+        </nav>
+        <div className="intro">
+          <h1>
+            Laptop closed.
+            <br />
+            <em>Still coding.</em>
+          </h1>
+          <p>
+            Give your agent a task from your phone. Kairo runs it on a cloud
+            machine with your full repo, so you can review the code wherever you
+            are.
+          </p>
+          <div className="actions">
+            <Link className="ticket" href="/login">
+              Start coding <ArrowUpRight size={19} />
+            </Link>
+            <a href="#workflow">
+              See how it works <ArrowDown size={17} />
+            </a>
           </div>
-        </section>
-      </main>
-
-      <CapabilitiesSection />
-      <HowItWorksSection />
-
-      <UseCasesSection />
-      <FAQSection />
-      <FinalCTASection />
+        </div>
+      </header>
+      <Journey />
+      <Workspace />
+      <ModelSetup />
+      <section className="spread" id="faq">
+        <div>
+          <h2>
+            Before you
+            <br />
+            <em>head out.</em>
+          </h2>
+        </div>
+        <div>
+          {faq.map(([q, a]) => (
+            <details key={q}>
+              <summary>
+                {q}
+                <Plus size={20} />
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <footer>
+        <div>
+          <TrainFront size={32} />
+          <h2>
+            Next stop, <em>your repo.</em>
+          </h2>
+          <Link className="ticket" href="/login">
+            Continue with GitHub <ArrowUpRight size={18} />
+          </Link>
+        </div>
+        <div className="bottom">
+          <Brand />
+          <div className="links">
+            {nav.map(([name, id]) => (
+              <a key={id} href={"#" + id}>
+                {name}
+              </a>
+            ))}
+          </div>
+          <a href="#top">
+            Back to top <ArrowUp size={17} />
+          </a>
+        </div>
+      </footer>
     </>
   );
 }

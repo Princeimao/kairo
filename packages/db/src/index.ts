@@ -2,8 +2,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "./generated/client/client";
 
 function createPrisma() {
-  const connectionString =
-    "postgresql://kairo:kairo_dev_secret@localhost:5432/kairo?schema=public";
+  const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
     throw new Error(
       "DATABASE_URL is not set. Copy .env.example to .env and fill it in.",
