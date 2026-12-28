@@ -1,16 +1,9 @@
-import StaticFooter from "@/components/footer/StaticFooter";
-import StaticNavbar from "@/components/navbar/StaticNav";
-
+import "lenis/dist/lenis.css";
+import "./landing.css";
 export default function StaticLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
-  return (
-    <>
-      <StaticNavbar brand="Kairo" />
-      <main>{children}</main>
-      <StaticFooter />
-    </>
-  );
+}) {
+  return <main className="landing">{children}</main>;
 }

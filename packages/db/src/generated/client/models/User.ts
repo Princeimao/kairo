@@ -221,6 +221,7 @@ export type UserWhereInput = {
   chatSessions?: Prisma.ChatSessionListRelationFilter
   userSkills?: Prisma.UserSkillListRelationFilter
   scheduledRuns?: Prisma.ScheduledRunListRelationFilter
+  models?: Prisma.UserModelListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -240,6 +241,7 @@ export type UserOrderByWithRelationInput = {
   chatSessions?: Prisma.ChatSessionOrderByRelationAggregateInput
   userSkills?: Prisma.UserSkillOrderByRelationAggregateInput
   scheduledRuns?: Prisma.ScheduledRunOrderByRelationAggregateInput
+  models?: Prisma.UserModelOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -262,6 +264,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   chatSessions?: Prisma.ChatSessionListRelationFilter
   userSkills?: Prisma.UserSkillListRelationFilter
   scheduledRuns?: Prisma.ScheduledRunListRelationFilter
+  models?: Prisma.UserModelListRelationFilter
 }, "id" | "githubId">
 
 export type UserOrderByWithAggregationInput = {
@@ -311,6 +314,7 @@ export type UserCreateInput = {
   chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -330,6 +334,7 @@ export type UserUncheckedCreateInput = {
   chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillUncheckedCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -349,6 +354,7 @@ export type UserUpdateInput = {
   chatSessions?: Prisma.ChatSessionUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -368,6 +374,7 @@ export type UserUncheckedUpdateInput = {
   chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUncheckedUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -482,6 +489,20 @@ export type UserUpdateOneRequiredWithoutUserSkillsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUserSkillsInput, Prisma.UserUpdateWithoutUserSkillsInput>, Prisma.UserUncheckedUpdateWithoutUserSkillsInput>
 }
 
+export type UserCreateNestedOneWithoutModelsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutModelsInput, Prisma.UserUncheckedCreateWithoutModelsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutModelsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutModelsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutModelsInput, Prisma.UserUncheckedCreateWithoutModelsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutModelsInput
+  upsert?: Prisma.UserUpsertWithoutModelsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutModelsInput, Prisma.UserUpdateWithoutModelsInput>, Prisma.UserUncheckedUpdateWithoutModelsInput>
+}
+
 export type UserCreateNestedOneWithoutScheduledRunsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutScheduledRunsInput, Prisma.UserUncheckedCreateWithoutScheduledRunsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutScheduledRunsInput
@@ -584,6 +605,7 @@ export type UserCreateWithoutUserSkillsInput = {
   githubEvents?: Prisma.GithubEventCreateNestedManyWithoutUserInput
   chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUserSkillsInput = {
@@ -602,6 +624,7 @@ export type UserUncheckedCreateWithoutUserSkillsInput = {
   githubEvents?: Prisma.GithubEventUncheckedCreateNestedManyWithoutUserInput
   chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUserSkillsInput = {
@@ -636,6 +659,7 @@ export type UserUpdateWithoutUserSkillsInput = {
   githubEvents?: Prisma.GithubEventUpdateManyWithoutUserNestedInput
   chatSessions?: Prisma.ChatSessionUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserSkillsInput = {
@@ -653,6 +677,99 @@ export type UserUncheckedUpdateWithoutUserSkillsInput = {
   sandbox?: Prisma.SandboxUncheckedUpdateOneWithoutUserNestedInput
   githubEvents?: Prisma.GithubEventUncheckedUpdateManyWithoutUserNestedInput
   chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutUserNestedInput
+  scheduledRuns?: Prisma.ScheduledRunUncheckedUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutModelsInput = {
+  id?: string
+  githubId: string
+  username: string
+  email?: string | null
+  name?: string | null
+  avatarUrl?: string | null
+  onboardingStep?: $Enums.OnboardingStep
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  githubConnection?: Prisma.GithubConnectionCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  sandbox?: Prisma.SandboxCreateNestedOneWithoutUserInput
+  githubEvents?: Prisma.GithubEventCreateNestedManyWithoutUserInput
+  chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutUserInput
+  userSkills?: Prisma.UserSkillCreateNestedManyWithoutUserInput
+  scheduledRuns?: Prisma.ScheduledRunCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutModelsInput = {
+  id?: string
+  githubId: string
+  username: string
+  email?: string | null
+  name?: string | null
+  avatarUrl?: string | null
+  onboardingStep?: $Enums.OnboardingStep
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  githubConnection?: Prisma.GithubConnectionUncheckedCreateNestedOneWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  sandbox?: Prisma.SandboxUncheckedCreateNestedOneWithoutUserInput
+  githubEvents?: Prisma.GithubEventUncheckedCreateNestedManyWithoutUserInput
+  chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutUserInput
+  userSkills?: Prisma.UserSkillUncheckedCreateNestedManyWithoutUserInput
+  scheduledRuns?: Prisma.ScheduledRunUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutModelsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutModelsInput, Prisma.UserUncheckedCreateWithoutModelsInput>
+}
+
+export type UserUpsertWithoutModelsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutModelsInput, Prisma.UserUncheckedUpdateWithoutModelsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutModelsInput, Prisma.UserUncheckedCreateWithoutModelsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutModelsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutModelsInput, Prisma.UserUncheckedUpdateWithoutModelsInput>
+}
+
+export type UserUpdateWithoutModelsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  githubId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onboardingStep?: Prisma.EnumOnboardingStepFieldUpdateOperationsInput | $Enums.OnboardingStep
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubConnection?: Prisma.GithubConnectionUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  sandbox?: Prisma.SandboxUpdateOneWithoutUserNestedInput
+  githubEvents?: Prisma.GithubEventUpdateManyWithoutUserNestedInput
+  chatSessions?: Prisma.ChatSessionUpdateManyWithoutUserNestedInput
+  userSkills?: Prisma.UserSkillUpdateManyWithoutUserNestedInput
+  scheduledRuns?: Prisma.ScheduledRunUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutModelsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  githubId?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  onboardingStep?: Prisma.EnumOnboardingStepFieldUpdateOperationsInput | $Enums.OnboardingStep
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  githubConnection?: Prisma.GithubConnectionUncheckedUpdateOneWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  sandbox?: Prisma.SandboxUncheckedUpdateOneWithoutUserNestedInput
+  githubEvents?: Prisma.GithubEventUncheckedUpdateManyWithoutUserNestedInput
+  chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutUserNestedInput
+  userSkills?: Prisma.UserSkillUncheckedUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -672,6 +789,7 @@ export type UserCreateWithoutScheduledRunsInput = {
   githubEvents?: Prisma.GithubEventCreateNestedManyWithoutUserInput
   chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutScheduledRunsInput = {
@@ -690,6 +808,7 @@ export type UserUncheckedCreateWithoutScheduledRunsInput = {
   githubEvents?: Prisma.GithubEventUncheckedCreateNestedManyWithoutUserInput
   chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillUncheckedCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutScheduledRunsInput = {
@@ -724,6 +843,7 @@ export type UserUpdateWithoutScheduledRunsInput = {
   githubEvents?: Prisma.GithubEventUpdateManyWithoutUserNestedInput
   chatSessions?: Prisma.ChatSessionUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutScheduledRunsInput = {
@@ -742,6 +862,7 @@ export type UserUncheckedUpdateWithoutScheduledRunsInput = {
   githubEvents?: Prisma.GithubEventUncheckedUpdateManyWithoutUserNestedInput
   chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUncheckedUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGithubConnectionInput = {
@@ -760,6 +881,7 @@ export type UserCreateWithoutGithubConnectionInput = {
   chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGithubConnectionInput = {
@@ -778,6 +900,7 @@ export type UserUncheckedCreateWithoutGithubConnectionInput = {
   chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillUncheckedCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGithubConnectionInput = {
@@ -812,6 +935,7 @@ export type UserUpdateWithoutGithubConnectionInput = {
   chatSessions?: Prisma.ChatSessionUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGithubConnectionInput = {
@@ -830,6 +954,7 @@ export type UserUncheckedUpdateWithoutGithubConnectionInput = {
   chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUncheckedUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -848,6 +973,7 @@ export type UserCreateWithoutSessionsInput = {
   chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -866,6 +992,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillUncheckedCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -900,6 +1027,7 @@ export type UserUpdateWithoutSessionsInput = {
   chatSessions?: Prisma.ChatSessionUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -918,6 +1046,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUncheckedUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGithubEventsInput = {
@@ -936,6 +1065,7 @@ export type UserCreateWithoutGithubEventsInput = {
   chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGithubEventsInput = {
@@ -954,6 +1084,7 @@ export type UserUncheckedCreateWithoutGithubEventsInput = {
   chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillUncheckedCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGithubEventsInput = {
@@ -988,6 +1119,7 @@ export type UserUpdateWithoutGithubEventsInput = {
   chatSessions?: Prisma.ChatSessionUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGithubEventsInput = {
@@ -1006,6 +1138,7 @@ export type UserUncheckedUpdateWithoutGithubEventsInput = {
   chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUncheckedUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSandboxInput = {
@@ -1024,6 +1157,7 @@ export type UserCreateWithoutSandboxInput = {
   chatSessions?: Prisma.ChatSessionCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSandboxInput = {
@@ -1042,6 +1176,7 @@ export type UserUncheckedCreateWithoutSandboxInput = {
   chatSessions?: Prisma.ChatSessionUncheckedCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillUncheckedCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSandboxInput = {
@@ -1076,6 +1211,7 @@ export type UserUpdateWithoutSandboxInput = {
   chatSessions?: Prisma.ChatSessionUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSandboxInput = {
@@ -1094,6 +1230,7 @@ export type UserUncheckedUpdateWithoutSandboxInput = {
   chatSessions?: Prisma.ChatSessionUncheckedUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUncheckedUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChatSessionsInput = {
@@ -1112,6 +1249,7 @@ export type UserCreateWithoutChatSessionsInput = {
   githubEvents?: Prisma.GithubEventCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatSessionsInput = {
@@ -1130,6 +1268,7 @@ export type UserUncheckedCreateWithoutChatSessionsInput = {
   githubEvents?: Prisma.GithubEventUncheckedCreateNestedManyWithoutUserInput
   userSkills?: Prisma.UserSkillUncheckedCreateNestedManyWithoutUserInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedCreateNestedManyWithoutUserInput
+  models?: Prisma.UserModelUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatSessionsInput = {
@@ -1164,6 +1303,7 @@ export type UserUpdateWithoutChatSessionsInput = {
   githubEvents?: Prisma.GithubEventUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatSessionsInput = {
@@ -1182,6 +1322,7 @@ export type UserUncheckedUpdateWithoutChatSessionsInput = {
   githubEvents?: Prisma.GithubEventUncheckedUpdateManyWithoutUserNestedInput
   userSkills?: Prisma.UserSkillUncheckedUpdateManyWithoutUserNestedInput
   scheduledRuns?: Prisma.ScheduledRunUncheckedUpdateManyWithoutUserNestedInput
+  models?: Prisma.UserModelUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1195,6 +1336,7 @@ export type UserCountOutputType = {
   chatSessions: number
   userSkills: number
   scheduledRuns: number
+  models: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1203,6 +1345,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   chatSessions?: boolean | UserCountOutputTypeCountChatSessionsArgs
   userSkills?: boolean | UserCountOutputTypeCountUserSkillsArgs
   scheduledRuns?: boolean | UserCountOutputTypeCountScheduledRunsArgs
+  models?: boolean | UserCountOutputTypeCountModelsArgs
 }
 
 /**
@@ -1250,6 +1393,13 @@ export type UserCountOutputTypeCountScheduledRunsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.ScheduledRunWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountModelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserModelWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1268,6 +1418,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   chatSessions?: boolean | Prisma.User$chatSessionsArgs<ExtArgs>
   userSkills?: boolean | Prisma.User$userSkillsArgs<ExtArgs>
   scheduledRuns?: boolean | Prisma.User$scheduledRunsArgs<ExtArgs>
+  models?: boolean | Prisma.User$modelsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1316,6 +1467,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   chatSessions?: boolean | Prisma.User$chatSessionsArgs<ExtArgs>
   userSkills?: boolean | Prisma.User$userSkillsArgs<ExtArgs>
   scheduledRuns?: boolean | Prisma.User$scheduledRunsArgs<ExtArgs>
+  models?: boolean | Prisma.User$modelsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1331,6 +1483,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     chatSessions: Prisma.$ChatSessionPayload<ExtArgs>[]
     userSkills: Prisma.$UserSkillPayload<ExtArgs>[]
     scheduledRuns: Prisma.$ScheduledRunPayload<ExtArgs>[]
+    models: Prisma.$UserModelPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1743,6 +1896,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   chatSessions<T extends Prisma.User$chatSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userSkills<T extends Prisma.User$userSkillsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$userSkillsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   scheduledRuns<T extends Prisma.User$scheduledRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$scheduledRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduledRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  models<T extends Prisma.User$modelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$modelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserModelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2329,6 +2483,30 @@ export type User$scheduledRunsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.ScheduledRunScalarFieldEnum | Prisma.ScheduledRunScalarFieldEnum[]
+}
+
+/**
+ * User.models
+ */
+export type User$modelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserModel
+   */
+  select?: Prisma.UserModelSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserModel
+   */
+  omit?: Prisma.UserModelOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserModelInclude<ExtArgs> | null
+  where?: Prisma.UserModelWhereInput
+  orderBy?: Prisma.UserModelOrderByWithRelationInput | Prisma.UserModelOrderByWithRelationInput[]
+  cursor?: Prisma.UserModelWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserModelScalarFieldEnum | Prisma.UserModelScalarFieldEnum[]
 }
 
 /**

@@ -182,6 +182,7 @@ export const auth = {
 
 export const runs = {
   create: (input: {
+    modelRef?: string;
     prompt: string;
     mode?: "CREATE" | "FIX";
     conversationId?: string;
@@ -232,7 +233,7 @@ export const sessions = {
 
   newConversation: (
     id: string,
-    input: { prompt: string; mode?: "CREATE" | "FIX"; repoFullName?: string },
+    input: { modelRef?: string; prompt: string; mode?: "CREATE" | "FIX"; repoFullName?: string },
   ) =>
     apiFetch<StartedRun & { status: RunStatus }>(`/sessions/${id}/conversations`, {
       method: "POST",
@@ -246,7 +247,7 @@ export const conversations = {
 
   message: (
     id: string,
-    input: { prompt: string; mode?: "CREATE" | "FIX"; repoFullName?: string },
+    input: { modelRef?: string; prompt: string; mode?: "CREATE" | "FIX"; repoFullName?: string },
   ) =>
     apiFetch<StartedRun & { status: RunStatus }>(`/conversations/${id}/messages`, {
       method: "POST",
@@ -310,6 +311,7 @@ export type ResearchSearchResponse = {
 };
 
 export type ScheduleItem = {
+  modelRef: string | null;
   id: string;
   title: string;
   prompt: string;

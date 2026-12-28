@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model ScheduledRun
- * A prompt that re-fires on a schedule (interval or daily UTC time).
- * The API process ticks these and calls the same startRun as POST /runs.
+ * 
  */
 export type ScheduledRunModel = runtime.Types.Result.DefaultSelection<Prisma.$ScheduledRunPayload>
 
@@ -36,6 +35,7 @@ export type ScheduledRunSumAggregateOutputType = {
 }
 
 export type ScheduledRunMinAggregateOutputType = {
+  modelRef: string | null
   id: string | null
   userId: string | null
   title: string | null
@@ -52,6 +52,7 @@ export type ScheduledRunMinAggregateOutputType = {
 }
 
 export type ScheduledRunMaxAggregateOutputType = {
+  modelRef: string | null
   id: string | null
   userId: string | null
   title: string | null
@@ -68,6 +69,7 @@ export type ScheduledRunMaxAggregateOutputType = {
 }
 
 export type ScheduledRunCountAggregateOutputType = {
+  modelRef: number
   id: number
   userId: number
   title: number
@@ -94,6 +96,7 @@ export type ScheduledRunSumAggregateInputType = {
 }
 
 export type ScheduledRunMinAggregateInputType = {
+  modelRef?: true
   id?: true
   userId?: true
   title?: true
@@ -110,6 +113,7 @@ export type ScheduledRunMinAggregateInputType = {
 }
 
 export type ScheduledRunMaxAggregateInputType = {
+  modelRef?: true
   id?: true
   userId?: true
   title?: true
@@ -126,6 +130,7 @@ export type ScheduledRunMaxAggregateInputType = {
 }
 
 export type ScheduledRunCountAggregateInputType = {
+  modelRef?: true
   id?: true
   userId?: true
   title?: true
@@ -229,6 +234,7 @@ export type ScheduledRunGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 export type ScheduledRunGroupByOutputType = {
+  modelRef: string | null
   id: string
   userId: string
   title: string
@@ -268,6 +274,7 @@ export type ScheduledRunWhereInput = {
   AND?: Prisma.ScheduledRunWhereInput | Prisma.ScheduledRunWhereInput[]
   OR?: Prisma.ScheduledRunWhereInput[]
   NOT?: Prisma.ScheduledRunWhereInput | Prisma.ScheduledRunWhereInput[]
+  modelRef?: Prisma.StringNullableFilter<"ScheduledRun"> | string | null
   id?: Prisma.StringFilter<"ScheduledRun"> | string
   userId?: Prisma.StringFilter<"ScheduledRun"> | string
   title?: Prisma.StringFilter<"ScheduledRun"> | string
@@ -285,6 +292,7 @@ export type ScheduledRunWhereInput = {
 }
 
 export type ScheduledRunOrderByWithRelationInput = {
+  modelRef?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -306,6 +314,7 @@ export type ScheduledRunWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ScheduledRunWhereInput | Prisma.ScheduledRunWhereInput[]
   OR?: Prisma.ScheduledRunWhereInput[]
   NOT?: Prisma.ScheduledRunWhereInput | Prisma.ScheduledRunWhereInput[]
+  modelRef?: Prisma.StringNullableFilter<"ScheduledRun"> | string | null
   userId?: Prisma.StringFilter<"ScheduledRun"> | string
   title?: Prisma.StringFilter<"ScheduledRun"> | string
   prompt?: Prisma.StringFilter<"ScheduledRun"> | string
@@ -322,6 +331,7 @@ export type ScheduledRunWhereUniqueInput = Prisma.AtLeast<{
 }, "id">
 
 export type ScheduledRunOrderByWithAggregationInput = {
+  modelRef?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -346,6 +356,7 @@ export type ScheduledRunScalarWhereWithAggregatesInput = {
   AND?: Prisma.ScheduledRunScalarWhereWithAggregatesInput | Prisma.ScheduledRunScalarWhereWithAggregatesInput[]
   OR?: Prisma.ScheduledRunScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ScheduledRunScalarWhereWithAggregatesInput | Prisma.ScheduledRunScalarWhereWithAggregatesInput[]
+  modelRef?: Prisma.StringNullableWithAggregatesFilter<"ScheduledRun"> | string | null
   id?: Prisma.StringWithAggregatesFilter<"ScheduledRun"> | string
   userId?: Prisma.StringWithAggregatesFilter<"ScheduledRun"> | string
   title?: Prisma.StringWithAggregatesFilter<"ScheduledRun"> | string
@@ -362,6 +373,7 @@ export type ScheduledRunScalarWhereWithAggregatesInput = {
 }
 
 export type ScheduledRunCreateInput = {
+  modelRef?: string | null
   id?: string
   title?: string
   prompt: string
@@ -378,6 +390,7 @@ export type ScheduledRunCreateInput = {
 }
 
 export type ScheduledRunUncheckedCreateInput = {
+  modelRef?: string | null
   id?: string
   userId: string
   title?: string
@@ -394,6 +407,7 @@ export type ScheduledRunUncheckedCreateInput = {
 }
 
 export type ScheduledRunUpdateInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
@@ -410,6 +424,7 @@ export type ScheduledRunUpdateInput = {
 }
 
 export type ScheduledRunUncheckedUpdateInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -426,6 +441,7 @@ export type ScheduledRunUncheckedUpdateInput = {
 }
 
 export type ScheduledRunCreateManyInput = {
+  modelRef?: string | null
   id?: string
   userId: string
   title?: string
@@ -442,6 +458,7 @@ export type ScheduledRunCreateManyInput = {
 }
 
 export type ScheduledRunUpdateManyMutationInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
@@ -457,6 +474,7 @@ export type ScheduledRunUpdateManyMutationInput = {
 }
 
 export type ScheduledRunUncheckedUpdateManyInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -483,6 +501,7 @@ export type ScheduledRunOrderByRelationAggregateInput = {
 }
 
 export type ScheduledRunCountOrderByAggregateInput = {
+  modelRef?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -503,6 +522,7 @@ export type ScheduledRunAvgOrderByAggregateInput = {
 }
 
 export type ScheduledRunMaxOrderByAggregateInput = {
+  modelRef?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -519,6 +539,7 @@ export type ScheduledRunMaxOrderByAggregateInput = {
 }
 
 export type ScheduledRunMinOrderByAggregateInput = {
+  modelRef?: Prisma.SortOrder
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -601,6 +622,7 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
 }
 
 export type ScheduledRunCreateWithoutUserInput = {
+  modelRef?: string | null
   id?: string
   title?: string
   prompt: string
@@ -616,6 +638,7 @@ export type ScheduledRunCreateWithoutUserInput = {
 }
 
 export type ScheduledRunUncheckedCreateWithoutUserInput = {
+  modelRef?: string | null
   id?: string
   title?: string
   prompt: string
@@ -660,6 +683,7 @@ export type ScheduledRunScalarWhereInput = {
   AND?: Prisma.ScheduledRunScalarWhereInput | Prisma.ScheduledRunScalarWhereInput[]
   OR?: Prisma.ScheduledRunScalarWhereInput[]
   NOT?: Prisma.ScheduledRunScalarWhereInput | Prisma.ScheduledRunScalarWhereInput[]
+  modelRef?: Prisma.StringNullableFilter<"ScheduledRun"> | string | null
   id?: Prisma.StringFilter<"ScheduledRun"> | string
   userId?: Prisma.StringFilter<"ScheduledRun"> | string
   title?: Prisma.StringFilter<"ScheduledRun"> | string
@@ -676,6 +700,7 @@ export type ScheduledRunScalarWhereInput = {
 }
 
 export type ScheduledRunCreateManyUserInput = {
+  modelRef?: string | null
   id?: string
   title?: string
   prompt: string
@@ -691,6 +716,7 @@ export type ScheduledRunCreateManyUserInput = {
 }
 
 export type ScheduledRunUpdateWithoutUserInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
@@ -706,6 +732,7 @@ export type ScheduledRunUpdateWithoutUserInput = {
 }
 
 export type ScheduledRunUncheckedUpdateWithoutUserInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
@@ -721,6 +748,7 @@ export type ScheduledRunUncheckedUpdateWithoutUserInput = {
 }
 
 export type ScheduledRunUncheckedUpdateManyWithoutUserInput = {
+  modelRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   prompt?: Prisma.StringFieldUpdateOperationsInput | string
@@ -738,6 +766,7 @@ export type ScheduledRunUncheckedUpdateManyWithoutUserInput = {
 
 
 export type ScheduledRunSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  modelRef?: boolean
   id?: boolean
   userId?: boolean
   title?: boolean
@@ -755,6 +784,7 @@ export type ScheduledRunSelect<ExtArgs extends runtime.Types.Extensions.Internal
 }, ExtArgs["result"]["scheduledRun"]>
 
 export type ScheduledRunSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  modelRef?: boolean
   id?: boolean
   userId?: boolean
   title?: boolean
@@ -772,6 +802,7 @@ export type ScheduledRunSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
 }, ExtArgs["result"]["scheduledRun"]>
 
 export type ScheduledRunSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  modelRef?: boolean
   id?: boolean
   userId?: boolean
   title?: boolean
@@ -789,6 +820,7 @@ export type ScheduledRunSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
 }, ExtArgs["result"]["scheduledRun"]>
 
 export type ScheduledRunSelectScalar = {
+  modelRef?: boolean
   id?: boolean
   userId?: boolean
   title?: boolean
@@ -804,7 +836,7 @@ export type ScheduledRunSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ScheduledRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "prompt" | "mode" | "intervalMinutes" | "dailyAt" | "active" | "nextRunAt" | "lastRunAt" | "conversationId" | "createdAt" | "updatedAt", ExtArgs["result"]["scheduledRun"]>
+export type ScheduledRunOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"modelRef" | "id" | "userId" | "title" | "prompt" | "mode" | "intervalMinutes" | "dailyAt" | "active" | "nextRunAt" | "lastRunAt" | "conversationId" | "createdAt" | "updatedAt", ExtArgs["result"]["scheduledRun"]>
 export type ScheduledRunInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -821,6 +853,7 @@ export type $ScheduledRunPayload<ExtArgs extends runtime.Types.Extensions.Intern
     user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    modelRef: string | null
     id: string
     userId: string
     title: string
@@ -926,8 +959,8 @@ export interface ScheduledRunDelegate<ExtArgs extends runtime.Types.Extensions.I
    * // Get first 10 ScheduledRuns
    * const scheduledRuns = await prisma.scheduledRun.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const scheduledRunWithIdOnly = await prisma.scheduledRun.findMany({ select: { id: true } })
+   * // Only select the `modelRef`
+   * const scheduledRunWithModelRefOnly = await prisma.scheduledRun.findMany({ select: { modelRef: true } })
    * 
    */
   findMany<T extends ScheduledRunFindManyArgs>(args?: Prisma.SelectSubset<T, ScheduledRunFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduledRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -971,9 +1004,9 @@ export interface ScheduledRunDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Create many ScheduledRuns and only return the `id`
-   * const scheduledRunWithIdOnly = await prisma.scheduledRun.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many ScheduledRuns and only return the `modelRef`
+   * const scheduledRunWithModelRefOnly = await prisma.scheduledRun.createManyAndReturn({
+   *   select: { modelRef: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1062,9 +1095,9 @@ export interface ScheduledRunDelegate<ExtArgs extends runtime.Types.Extensions.I
    *   ]
    * })
    * 
-   * // Update zero or more ScheduledRuns and only return the `id`
-   * const scheduledRunWithIdOnly = await prisma.scheduledRun.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more ScheduledRuns and only return the `modelRef`
+   * const scheduledRunWithModelRefOnly = await prisma.scheduledRun.updateManyAndReturn({
+   *   select: { modelRef: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1267,6 +1300,7 @@ export interface Prisma__ScheduledRunClient<T, Null = never, ExtArgs extends run
  * Fields of the ScheduledRun model
  */
 export interface ScheduledRunFieldRefs {
+  readonly modelRef: Prisma.FieldRef<"ScheduledRun", 'String'>
   readonly id: Prisma.FieldRef<"ScheduledRun", 'String'>
   readonly userId: Prisma.FieldRef<"ScheduledRun", 'String'>
   readonly title: Prisma.FieldRef<"ScheduledRun", 'String'>

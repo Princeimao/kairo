@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   UserSkill: 'UserSkill',
+  UserModel: 'UserModel',
   ScheduledRun: 'ScheduledRun',
   GithubConnection: 'GithubConnection',
   Session: 'Session',
@@ -110,7 +111,20 @@ export const UserSkillScalarFieldEnum = {
 export type UserSkillScalarFieldEnum = (typeof UserSkillScalarFieldEnum)[keyof typeof UserSkillScalarFieldEnum]
 
 
+export const UserModelScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  provider: 'provider',
+  modelId: 'modelId',
+  encryptedKey: 'encryptedKey',
+  selectedAt: 'selectedAt'
+} as const
+
+export type UserModelScalarFieldEnum = (typeof UserModelScalarFieldEnum)[keyof typeof UserModelScalarFieldEnum]
+
+
 export const ScheduledRunScalarFieldEnum = {
+  modelRef: 'modelRef',
   id: 'id',
   userId: 'userId',
   title: 'title',
@@ -225,6 +239,7 @@ export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeo
 
 
 export const AgentRunScalarFieldEnum = {
+  modelRef: 'modelRef',
   id: 'id',
   userId: 'userId',
   mode: 'mode',

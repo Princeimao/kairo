@@ -1,3 +1,4 @@
+import { redactText } from "../lib/redact.js";
 import { Router, type Request } from "express";
 import { z } from "zod";
 import { prisma } from "@kairo/db";
@@ -36,7 +37,7 @@ function serializeConversation(row: {
     mode: row.mode,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
-    preview: last ? last.content.slice(0, 120) : null,
+    preview: last ? redactText(last.content).slice(0, 120) : null,
     lastRole: last?.role ?? null,
   };
 }
@@ -132,6 +133,7 @@ sessionRouter.post("/:id/conversations", requireAuth, async (req, res, next) => 
   try {
     const body = z
       .object({
+        modelRef: z.string().uuid().optional(),
         prompt: z.string().trim().min(3, "prompt is too short").max(8_000),
         mode: z.enum(["CREATE", "FIX"]).optional().default("CREATE"),
         repoFullName: z.string().trim().max(200).optional(),
@@ -145,6 +147,7 @@ sessionRouter.post("/:id/conversations", requireAuth, async (req, res, next) => 
     }
     const started = await startRun({
       userId: authenticatedUser(req),
+      modelRef: body.data.modelRef,
       prompt: body.data.prompt,
       mode: body.data.mode,
       sessionId: idParam(req, "id"),
@@ -205,6 +208,7 @@ conversationRouter.post("/:id/messages", requireAuth, async (req, res, next) => 
   try {
     const body = z
       .object({
+        modelRef: z.string().uuid().optional(),
         prompt: z.string().trim().min(3, "prompt is too short").max(8_000),
         mode: z.enum(["CREATE", "FIX"]).optional().default("CREATE"),
         repoFullName: z.string().trim().max(200).optional(),
@@ -218,6 +222,7 @@ conversationRouter.post("/:id/messages", requireAuth, async (req, res, next) => 
     }
     const started = await startRun({
       userId: authenticatedUser(req),
+      modelRef: body.data.modelRef,
       prompt: body.data.prompt,
       mode: body.data.mode,
       conversationId: idParam(req, "id"),

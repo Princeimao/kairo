@@ -10,6 +10,7 @@
  */
 export type * from './models/User'
 export type * from './models/UserSkill'
+export type * from './models/UserModel'
 export type * from './models/ScheduledRun'
 export type * from './models/GithubConnection'
 export type * from './models/Session'

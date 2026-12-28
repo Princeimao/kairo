@@ -1,30 +1,23 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/newsreader";
 import "./globals.css";
-
-const sansFont = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-});
+import "./studio.css";
 
 export const metadata: Metadata = {
-  title: "Kairo – AI Coding Agent",
+  title: "Kairo — AI coding agent",
   description:
-    "Cloud-hosted coding agent that fixes your GitHub issues and PRs automatically.",
+    "Bring your own model to Kairo. Work on GitHub repositories in a cloud sandbox and review changes in a pull request.",
+  icons: { icon: "/mark.svg" },
 };
-
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
     <html lang="en">
-      <body
-        className={`${sansFont.className} min-h-screen bg-white text-neutral-950 antialiased`}
-      >
-        {children}
-      </body>
+      <body className="min-h-screen antialiased">{children}</body>
     </html>
   );
 }

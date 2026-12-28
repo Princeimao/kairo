@@ -1,3 +1,4 @@
+import { ownedModel } from "./models.js";
 import { prisma } from "@kairo/db";
 import { AppError } from "../middleware/error-handler.js";
 import { enqueueRun } from "./queue.js";
@@ -5,6 +6,7 @@ import { enqueueRun } from "./queue.js";
 const STALE_QUEUED_MS = 30 * 60 * 1000;
 
 export interface StartRunInput {
+  modelRef?: string;
   userId: string;
   prompt: string;
   mode: "CREATE" | "FIX";
@@ -59,6 +61,7 @@ async function assertNotBusy(userId: string): Promise<void> {
  * sessions endpoints behave identically.
  */
 export async function startRun(input: StartRunInput): Promise<StartedRun> {
+  const model = await ownedModel(input.userId, input.modelRef);
   await assertNotBusy(input.userId);
 
   let sessionId: string;
@@ -93,6 +96,7 @@ export async function startRun(input: StartRunInput): Promise<StartedRun> {
   const run = await prisma.agentRun.create({
     data: {
       userId: input.userId,
+      modelRef: model.id,
       prompt: input.prompt,
       mode: input.mode,
       conversationId: conversation.id,

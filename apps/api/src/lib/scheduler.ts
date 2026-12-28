@@ -41,7 +41,7 @@ export async function schedulerTick(now: Date = new Date()): Promise<void> {
   ticking = true;
   try {
     const due = await prisma.scheduledRun.findMany({
-      where: { active: true, nextRunAt: { lte: now } },
+      where: { active: true, modelRef: { not: null }, nextRunAt: { lte: now } },
       orderBy: { nextRunAt: "asc" },
       take: MAX_FIRES_PER_TICK,
     });
@@ -54,6 +54,7 @@ export async function schedulerTick(now: Date = new Date()): Promise<void> {
       try {
         const started = await startRun({
           userId: schedule.userId,
+          modelRef: schedule.modelRef!,
           prompt: schedule.prompt,
           mode: schedule.mode,
           ...(schedule.conversationId !== null

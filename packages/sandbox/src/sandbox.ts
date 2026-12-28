@@ -1,3 +1,4 @@
+import { githubArgs } from "./github-transfer.js";
 import { Writable } from "node:stream";
 import { randomUUID } from "node:crypto";
 import type { WritableStream } from "node:stream/web";
@@ -409,6 +410,81 @@ export class DockerWorkspace {
     );
     await client.containerStart(this.containerName);
     return false;
+  }
+
+  /** Transfer through an isolated PID namespace. The agent only handles
+   * unauthenticated Git commands and never receives the GitHub credential. */
+  async githubTransfer(
+    token: string,
+    repo: string,
+    branch?: string,
+  ): Promise<void> {
+    const { client, config } = await this.deps();
+    const bundle = ".kairo-" + randomUUID() + ".bundle";
+    const args = githubArgs(repo, branch, bundle);
+    let id: string | undefined;
+    try {
+      if (branch !== undefined) {
+        const packed = await this.exec(
+          ["git", "bundle", "create", "/workspace/" + bundle, "HEAD"],
+          { cwd: "repo", timeoutMs: 120_000 },
+        );
+        if (packed.exitCode !== 0) throw new Error("Bundle failed");
+      }
+      const helper = await client.containerCreate({
+        Image: config.image,
+        Cmd: ["sleep", "330"],
+        WorkingDir: "/tmp",
+        User: SANDBOX_UID_GID,
+        HostConfig: {
+          Binds: [
+            this.volumeName +
+              ":/workspace" +
+              (branch === undefined ? "" : ":ro"),
+          ],
+          NetworkMode: this.networkNameFor(config),
+          Memory: config.memoryBytes,
+          PidsLimit: config.pidsLimit,
+          CapDrop: ["ALL"],
+          SecurityOpt: ["no-new-privileges"],
+          AutoRemove: true,
+        },
+      });
+      id = helper.Id;
+      if (!id) throw new Error("Transfer unavailable");
+      await client.containerStart(id);
+      const auth = Buffer.from("x-access-token:" + token).toString("base64");
+      const job = await client.containerExec(id, {
+        Cmd: args,
+        User: SANDBOX_UID_GID,
+        WorkingDir: "/tmp",
+        Env: ["GITHUB_BASIC=" + auth],
+        AttachStdout: true,
+        AttachStderr: true,
+        AttachStdin: false,
+        Tty: false,
+      });
+      if (!job.Id) throw new Error("Transfer unavailable");
+      await client.execStart(
+        job.Id,
+        new CaptureWritable(0),
+        new CaptureWritable(0),
+      );
+      if ((await this.execExitCode(client, job.Id)) !== 0)
+        throw new Error("Git failed");
+    } catch {
+      // Docker errors can include exec parameters. Never forward them.
+      throw new Error(
+        "GitHub transfer failed. Check repository access and reconnect GitHub if necessary.",
+      );
+    } finally {
+      if (id)
+        await client
+          .containerDelete(id, { force: true })
+          .catch(() => undefined);
+      if (branch !== undefined)
+        await this.exec(["rm", "-f", "--", bundle]).catch(() => undefined);
+    }
   }
 
   async exec(command: string | string[], opts?: ExecOptions): Promise<ExecResult> {

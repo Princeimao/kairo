@@ -29,9 +29,6 @@ async function userToken(userId: string): Promise<string | null> {
   }
 }
 
-function basic(token: string): string {
-  return Buffer.from(`x-access-token:${token}`).toString("base64");
-}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -74,15 +71,9 @@ export async function githubPrepare(ws: DockerWorkspace, repoFullName: string, u
   if (token === null) {
     throw new GithubFlowError("no decryptable GitHub connection for this user");
   }
-  const auth = basic(token);
   await ws.exec("rm -rf repo", { timeoutMs: 60_000 });
-  const clone = await ws.exec(
-    `git -c http.extraHeader="AUTHORIZATION: basic ${auth}" clone --depth 50 https://github.com/${repoFullName}.git repo`,
-    { timeoutMs: 300_000 },
-  );
-  if (clone.exitCode !== 0) {
-    throw new GithubFlowError(`clone failed: ${clone.stderr.trim().slice(0, 300)}`);
-  }
+  await ws.githubTransfer(token, repoFullName);
+
 }
 
 /**
@@ -99,7 +90,6 @@ export async function githubFinish(
   if (token === null) {
     throw new GithubFlowError("no decryptable GitHub connection for this user");
   }
-  const auth = basic(token);
   const branch = `kairo/${run.id}`;
 
   const repository = await gh(token, "GET", `/repos/${run.repoFullName}`);
@@ -109,7 +99,7 @@ export async function githubFinish(
     (repository.permissions as { push?: unknown } | undefined)?.push === true;
 
   // Read-only access → fork first, push there, open the PR across repos.
-  let pushTarget = "origin";
+  let pushTarget = run.repoFullName;
   let head = branch;
   if (!canPush) {
     const fork = await gh(token, "POST", `/repos/${run.repoFullName}/forks`, {});
@@ -130,27 +120,32 @@ export async function githubFinish(
         await sleep(1_000);
       }
     }
-    pushTarget = `https://github.com/${forkFullName}.git`;
+    pushTarget = forkFullName;
     head = `${forkFullName.split("/")[0]}:${branch}`;
   }
 
-  const commitMessage = `Kairo run ${run.id}`;
   const commands = [
-    `git checkout -b ${branch}`,
-    "git add -A",
-    `git commit -m ${JSON.stringify(commitMessage)} -m ${JSON.stringify(summary.slice(0, 5_000))} || echo "nothing to commit"`,
-    `git -c http.extraHeader="AUTHORIZATION: basic ${auth}" push --set-upstream ${pushTarget} ${branch}`,
+    ["git", "checkout", "-b", branch],
+    ["git", "add", "-A"],
+    [
+      "git",
+      "-c",
+      "user.name=Kairo",
+      "-c",
+      "user.email=kairo@users.noreply.github.com",
+      "commit",
+      "-m",
+      "Kairo run " + run.id,
+      "-m",
+      summary.slice(0, 5_000),
+    ],
   ];
   for (const command of commands) {
     const result = await ws.exec(command, { cwd: "repo", timeoutMs: 120_000 });
-    if (result.exitCode !== 0) {
-      const isNothing = command.includes("nothing to commit");
-      if (isNothing) {
-        throw new GithubFlowError("no file changes to open a PR with");
-      }
-      throw new GithubFlowError(`git step failed (${command.split(" ")[0]}): ${result.stderr.trim().slice(0, 300)}`);
-    }
+    if (result.exitCode !== 0)
+      throw new GithubFlowError("Could not commit workspace changes");
   }
+  await ws.githubTransfer(token, pushTarget, branch);
 
   const pull = await gh(token, "POST", `/repos/${run.repoFullName}/pulls`, {
     title: `Kairo: ${run.prompt.replace(/\s+/g, " ").trim().slice(0, 60)}`,

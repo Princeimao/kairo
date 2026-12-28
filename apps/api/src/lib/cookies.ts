@@ -37,7 +37,7 @@ export function setOauthCookie(res: Response, payload: OauthState): void {
 }
 
 export function clearOauthCookie(res: Response): void {
-  res.clearCookie(OAUTH_COOKIE, { ...baseOptions, maxAge: oauthCookieTtlMs() });
+  res.clearCookie(OAUTH_COOKIE, baseOptions);
 }
 
 export function readSessionCookie(req: Request): string | null {

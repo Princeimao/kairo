@@ -3,8 +3,27 @@ import { prisma } from "@kairo/db";
 import { DockerWorkspace, containerNameFor, llmTokenFor, llmTokenHash } from "@kairo/sandbox";
 import { AppError } from "../middleware/error-handler.js";
 import { requireAuth } from "../middleware/auth.js";
+import { rateLimit } from "express-rate-limit";
+import { workspaceFiles } from "../lib/workspace-files.js";
 
 export const sandboxRouter = Router();
+
+sandboxRouter.get(
+  "/files",
+  requireAuth,
+  rateLimit({
+    windowMs: 60_000,
+    limit: 90,
+    keyGenerator: authenticatedUser,
+  }),
+  async (req, res, next) => {
+    try {
+      res.json(await workspaceFiles(authenticatedUser(req), req.query.path));
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 function authenticatedUser(req: Request): string {
   const id = req.auth?.user.id;

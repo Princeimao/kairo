@@ -1,134 +1,149 @@
 "use client";
-
-import * as React from "react";
-import Image from "next/image";
+import { useEffect, useState, useRef } from "react";
+import {ModelPicker,useAccount} from "@/components/account";
 import Link from "next/link";
 import { gsap } from "gsap";
 import {
-  Wand2,
-  ListChecks,
-  CheckCircle2,
-  CircleX,
-  Server,
-  ArrowRight,
+  ArrowUpRight,
+  GitPullRequest,
+  Settings2,
+  Terminal,
 } from "lucide-react";
-import { apiFetch, runs, type PublicUser, githubLoginUrl } from "@/lib/api";
-import { safeAvatarUrl } from "@/lib/utils";
+import { apiFetch, runs, type PublicUser, type RunSummary } from "@/lib/api";
 
 export default function DashboardPage() {
-  const gridRef = React.useRef<HTMLDivElement>(null);
-  const [user, setUser] = React.useState<PublicUser | null>(null);
-  const [runCount, setRunCount] = React.useState<number | null>(null);
-
-  React.useEffect(() => {
+  const root = useRef<HTMLDivElement>(null);
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [history, setHistory] = useState<RunSummary[] | null>(null);
+  const [error, setError] = useState(false);
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    let live = true;
     apiFetch<{ user: PublicUser }>("/auth/me")
-      .then((r) => setUser(r.user))
+      .then((r) => {
+        if (live) setUser(r.user);
+      })
       .catch(() => undefined);
-    runs.list().then((all) => setRunCount(all.length)).catch(() => undefined);
-  }, []);
-
-  React.useEffect(() => {
-    if (!gridRef.current) return;
+    runs
+      .list()
+      .then((data) => {
+        if (live) setHistory(data);
+      })
+      .catch(() => {
+        if (live) setError(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [attempt]);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
-      gsap.from(".stat-card", {
-        y: 28,
-        opacity: 0,
-        scale: 0.97,
-        stagger: 0.1,
-        duration: 0.75,
+      gsap.from(".dash-art", {
+        backgroundPositionX: "20%",
+        duration: 1.1,
         ease: "power3.out",
       });
-      gsap.from(".dash-head", {
-        y: 20,
+      gsap.from(".metric, .history", {
         opacity: 0,
-        stagger: 0.09,
-        duration: 0.65,
-        ease: "power3.out",
-        delay: 0.1,
+        y: 14,
+        stagger: 0.07,
+        duration: 0.5,
+        ease: "power2.out",
       });
-    }, gridRef);
+    }, root);
     return () => ctx.revert();
   }, []);
-
-  const avatarUrl = safeAvatarUrl(user?.avatarUrl ?? null);
-  const greeting = user?.name || user?.username || "there";
-
+  const {open}=useAccount();
+  const summary = [
+    ["Recent runs", history?.length],
+    ["Succeeded", history?.filter((r) => r.status === "SUCCEEDED").length],
+    ["Pull requests", history?.filter((r) => r.prUrl).length],
+  ];
   return (
-    <div ref={gridRef} className="mx-auto max-w-5xl px-4 py-10 md:px-8">
-      <div className="dash-head mb-1 text-sm font-medium text-orange-500">
-        dashboard
-      </div>
-      <h1 className="dash-head mb-8 text-3xl font-semibold tracking-tight text-neutral-950 md:text-4xl">
-        Welcome back, {greeting}
-      </h1>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Link
-          href="/agent"
-          className="stat-card group relative overflow-hidden rounded-2xl bg-neutral-950 p-6 text-white shadow-sm transition-transform hover:-translate-y-0.5"
-        >
-          <div className="mb-4 flex size-10 items-center justify-center rounded-xl bg-orange-500">
-            <Wand2 className="size-5 text-white" />
-          </div>
-          <div className="text-lg font-semibold">Open agent</div>
-          <p className="mt-1 text-sm text-neutral-400">
-            Run coding tasks in your sandbox.
-          </p>
-          <ArrowRight className="absolute right-5 top-6 size-4 text-neutral-500 transition-transform group-hover:translate-x-1 group-hover:text-orange-500" />
+    <div className="desk" ref={root}>
+      <section className="dash-art">
+        <h1>
+          Welcome back
+          {user && (
+            <>
+              ,<br />
+              <em>{user.name || user.username}</em>
+            </>
+          )}
+        </h1>
+        <Link href="/agent">
+          Open agent <ArrowUpRight size={18} />
         </Link>
-
-        <div className="stat-card rounded-2xl border border-neutral-200/70 bg-white p-6 shadow-sm">
-          <div className="mb-4 flex size-10 items-center justify-center rounded-xl bg-neutral-100">
-            <ListChecks className="size-5 text-neutral-500" />
+      </section>
+      <div className="dash-picker"><div><strong>Workspace model</strong><small>Used for your next message</small></div><ModelPicker/><button aria-label="Manage models" onClick={()=>open("Models")}><Settings2 size={18}/></button></div>
+      <div className="metrics">
+        {summary.map(([title, value]) => (
+          <div key={title} className="metric">
+            <strong>{value ?? "—"}</strong>
+            {title}
           </div>
-          <div className="text-lg font-semibold text-neutral-950">
-            {runCount === null ? "…" : runCount}
-          </div>
-          <p className="mt-1 text-sm text-neutral-500">agent runs, newest first</p>
-        </div>
-
-        {user ? (
-          <div className="stat-card rounded-2xl border border-neutral-200/70 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-3">
-              {avatarUrl ? (
-                <Image
-                  src={avatarUrl}
-                  alt="@user"
-                  width={40}
-                  height={40}
-                  className="rounded-full border border-neutral-200"
-                />
-              ) : (
-                <div className="flex size-10 items-center justify-center rounded-full bg-orange-500/10 text-base font-semibold text-orange-600">
-                  {user.username.slice(0, 1).toUpperCase()}
-                </div>
-              )}
-              <div className="min-w-0">
-                <div className="truncate text-sm font-medium text-neutral-950">
-                  {user.name ?? user.username}
-                </div>
-                <div className="truncate text-xs text-neutral-400">@{user.username}</div>
-              </div>
-              <Server className="ml-auto size-4 text-neutral-300" />
-            </div>
-            <div className="mt-4 flex items-center gap-2 text-xs text-neutral-500">
-              <CheckCircle2 className="size-3.5 text-emerald-500" />
-              GitHub connected · onboarding {user.onboardingStep.toLowerCase()}
-            </div>
-          </div>
-        ) : (
-          <a
-            href={githubLoginUrl}
-            className="stat-card flex flex-col items-start rounded-2xl border border-neutral-200/70 bg-white p-6 shadow-sm transition-colors hover:border-orange-300"
-          >
-            <div className="mb-4 flex size-10 items-center justify-center rounded-xl bg-neutral-100">
-              <CircleX className="size-5 text-neutral-400" />
-            </div>
-            <div className="text-lg font-semibold text-neutral-950">Sign in</div>
-            <p className="mt-1 text-sm text-neutral-500">Connect through GitHub.</p>
-          </a>
-        )}
+        ))}
       </div>
+      <section className="history">
+        <div className="history-title">
+          <h2>Recent runs</h2>
+          <button onClick={()=>open("Schedules")}>Schedules</button>
+        </div>
+        {error ? (
+          <p role="alert">
+            Couldn’t load runs.{" "}
+            <button
+              className="cursor-pointer underline"
+              onClick={() => {
+                setError(false);
+                retry(attempt + 1);
+              }}
+            >
+              Retry
+            </button>
+          </p>
+        ) : !history ? (
+          <p>Loading runs…</p>
+        ) : !history.length ? (
+          <p>
+            No runs yet.{" "}
+            <Link className="underline" href="/agent">
+              Start your first task
+            </Link>
+          </p>
+        ) : (
+          history.map((r) => {
+            const task = (
+              <>
+                <strong>{r.prompt || r.mode}</strong>
+                <small>
+                  {r.repoFullName || "Workspace"} ·{" "}
+                  {new Date(r.createdAt).toLocaleDateString()} ·{" "}
+                  {r.tokensIn.toLocaleString()} in /{" "}
+                  {r.tokensOut.toLocaleString()} out tokens
+                </small>
+              </>
+            );
+            return (
+              <article key={r.id}>
+                <Terminal size={19} />
+                {r.conversationId ? (
+                  <Link href={"/agent/" + r.conversationId}>{task}</Link>
+                ) : (
+                  <div>{task}</div>
+                )}
+                {r.prUrl && /^https:\/\/github\.com\//.test(r.prUrl) && (
+                  <a href={r.prUrl} aria-label="View pull request">
+                    <GitPullRequest size={18} />
+                  </a>
+                )}
+                <span>{r.status.toLowerCase()}</span>
+              </article>
+            );
+          })
+        )}
+      </section>
     </div>
   );
 }

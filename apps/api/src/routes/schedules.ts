@@ -1,3 +1,4 @@
+import { ownedModel } from "../lib/models.js";
 import { Router, type Request } from "express";
 import { z } from "zod";
 import { prisma } from "@kairo/db";
@@ -64,6 +65,7 @@ type ScheduleRow = {
   mode: string;
   intervalMinutes: number | null;
   dailyAt: string | null;
+  modelRef: string | null;
   active: boolean;
   nextRunAt: Date;
   lastRunAt: Date | null;
@@ -80,7 +82,8 @@ function serializeSchedule(row: ScheduleRow) {
     mode: row.mode,
     intervalMinutes: row.intervalMinutes,
     dailyAt: row.dailyAt,
-    active: row.active,
+    active: row.active && !!row.modelRef,
+    modelRef: row.modelRef,
     nextRunAt: row.nextRunAt.toISOString(),
     lastRunAt: row.lastRunAt?.toISOString() ?? null,
     conversationId: row.conversationId,
@@ -116,9 +119,11 @@ scheduleRouter.post("/", requireAuth, async (req, res, next) => {
     }
     const data = body.data;
     const now = new Date();
+    const model = await ownedModel(userId);
     const schedule = await prisma.scheduledRun.create({
       data: {
         userId,
+        modelRef: model.id,
         title: data.title ?? "",
         prompt: data.prompt,
         mode: data.mode,
@@ -168,7 +173,7 @@ scheduleRouter.patch("/:id", requireAuth, async (req, res, next) => {
     const dailyAt = timingChanged ? (data.dailyAt ?? null) : existing.dailyAt;
 
     const now = new Date();
-    const reactivated = existing.active === false && data.active === true;
+    const reactivated = (!existing.active || !existing.modelRef) && data.active === true;
     const nextRunAt =
       timingChanged || reactivated
         ? computeNextRunAt({ intervalMinutes, dailyAt }, now)
@@ -177,6 +182,7 @@ scheduleRouter.patch("/:id", requireAuth, async (req, res, next) => {
     const schedule = await prisma.scheduledRun.update({
       where: { id: existing.id },
       data: {
+        ...(reactivated ? { modelRef: (await ownedModel(userId)).id } : {}),
         ...(data.title !== undefined ? { title: data.title } : {}),
         ...(data.prompt !== undefined ? { prompt: data.prompt } : {}),
         ...(data.mode !== undefined ? { mode: data.mode } : {}),
